@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cat Music</string>
+    <string name="channel_playback">Lecture en cours</string>
+    <string name="notif_subtitle">Cat Music</string>
+    <string name="action_play">Lire</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_next">Suivant</string>
+    <string name="action_previous">Précédent</string>
+    <string name="action_stop">Arrêter</string>
+</resources>

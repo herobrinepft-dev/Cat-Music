@@ -1,0 +1,5 @@
+# Cat Music - dependances Python
+pywebview>=5.0        # Interface web integree (WebView2 / GTK / Cocoa)
+yt-dlp>=2024.1.1      # Extraction des metadonnees et des flux audio
+requests>=2.31.0      # Appels HTTP (LRCLIB, pochettes, proxy de flux)
+mutagen>=1.47.0       # Lecture/ecriture des tags des fichiers audio locaux

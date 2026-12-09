@@ -1,0 +1,138 @@
+# Compilation de l'application Android de Cat Music.
+#
+# - A chaque push / pull request : APK debug (installable tel quel) + APK release.
+# - Sur un tag « v* » (ex. v1.2.0) : publication d'une Release GitHub avec les APK.
+#
+# Signature de l'APK release (facultatif) : definir ces secrets du depot
+#   ANDROID_KEYSTORE_BASE64   keystore .jks encode en base64
+#   ANDROID_KEYSTORE_PASSWORD mot de passe du keystore
+#   ANDROID_KEY_ALIAS         alias de la cle
+#   ANDROID_KEY_PASSWORD      mot de passe de la cle
+# Sans eux, l'APK release est produit non signe (seul l'APK debug s'installe).
+name: Android
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+    paths:
+      - "android/**"
+      - "web/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - "web/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compiler l'APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+
+    env:
+      CATMUSIC_VERSION_CODE: ${{ github.run_number }}
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Installer le SDK Android
+        uses: android-actions/setup-android@v3
+
+      - name: Configurer Gradle (avec cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Déterminer la version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "CATMUSIC_VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "CATMUSIC_VERSION_NAME=1.0.0-ci.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Préparer la clé de signature
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            {
+              echo "CATMUSIC_KEYSTORE_FILE=$RUNNER_TEMP/release.jks"
+              echo "CATMUSIC_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+              echo "CATMUSIC_KEY_ALIAS=$KEY_ALIAS"
+              echo "CATMUSIC_KEY_PASSWORD=$KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Signature release : activée"
+          else
+            echo "Signature release : aucun secret, APK release non signé"
+          fi
+
+      - name: Compiler
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease --stacktrace
+
+      - name: Renommer les APK
+        run: |
+          mkdir -p ../dist
+          cp app/build/outputs/apk/debug/app-debug.apk "../dist/CatMusic-${CATMUSIC_VERSION_NAME}-debug.apk"
+          for apk in app/build/outputs/apk/release/*.apk; do
+            case "$apk" in
+              *unsigned*) cp "$apk" "../dist/CatMusic-${CATMUSIC_VERSION_NAME}-release-unsigned.apk" ;;
+              *) cp "$apk" "../dist/CatMusic-${CATMUSIC_VERSION_NAME}.apk" ;;
+            esac
+          done
+          ls -la ../dist
+
+      - name: Envoyer les APK (artefacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatMusic-android-${{ env.CATMUSIC_VERSION_NAME }}
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Nettoyer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+  release:
+    name: Publier la Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Télécharger les APK
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Créer la Release GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
+          generate_release_notes: true

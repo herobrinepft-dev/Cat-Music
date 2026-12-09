@@ -1,0 +1,237 @@
+/* ============================================================
+   Cat Music — thèmes et jetons de design
+   Chaque thème redéfinit un petit ensemble de variables ;
+   style.css ne consomme que ces variables.
+   ============================================================ */
+
+:root {
+  /* Rayons */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Espacements */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  /* Typographie */
+  --font: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system,
+          "Helvetica Neue", Arial, sans-serif;
+  --fs-xs: 11px;
+  --fs-sm: 12.5px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+  --fs-3xl: 40px;
+
+  /* Transitions */
+  --t-fast: 120ms cubic-bezier(.4, 0, .2, 1);
+  --t-base: 220ms cubic-bezier(.4, 0, .2, 1);
+  --t-slow: 420ms cubic-bezier(.22, 1, .36, 1);
+  --t-spring: 520ms cubic-bezier(.34, 1.56, .64, 1);
+
+  /* Dimensions de structure */
+  --sidebar-w: 248px;
+  --player-h: 92px;
+  --pane-w: 376px;
+  --topbar-h: 68px;
+  --titlebar-h: 38px;
+}
+
+/* ---------------------------------------------- Thème : Minuit (défaut) */
+[data-theme="midnight"] {
+  --accent: #7c5cff;
+  --accent-2: #b78cff;
+  --accent-contrast: #ffffff;
+
+  --bg-0: #07070e;
+  --bg-1: #0b0b14;
+  --bg-2: #11111d;
+  --bg-3: #171728;
+  --surface: rgba(255, 255, 255, .038);
+  --surface-2: rgba(255, 255, 255, .065);
+  --surface-hover: rgba(255, 255, 255, .095);
+  --border: rgba(255, 255, 255, .085);
+  --border-strong: rgba(255, 255, 255, .16);
+
+  --text: #f3f2f8;
+  --text-2: #a9a6bd;
+  --text-3: #6f6c84;
+
+  --glow: rgba(124, 92, 255, .4);
+  --hero: radial-gradient(120% 140% at 12% 0%, rgba(124, 92, 255, .36) 0%, transparent 58%),
+          radial-gradient(90% 120% at 95% 10%, rgba(255, 92, 170, .2) 0%, transparent 60%);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------- Thème : Nébuleuse */
+[data-theme="nebula"] {
+  --accent: #ff5c8a;
+  --accent-2: #ff9bc0;
+  --accent-contrast: #1a0410;
+
+  --bg-0: #0d0714;
+  --bg-1: #120b1c;
+  --bg-2: #1a1026;
+  --bg-3: #241633;
+  --surface: rgba(255, 255, 255, .042);
+  --surface-2: rgba(255, 255, 255, .07);
+  --surface-hover: rgba(255, 255, 255, .1);
+  --border: rgba(255, 255, 255, .09);
+  --border-strong: rgba(255, 255, 255, .17);
+
+  --text: #fbf0f5;
+  --text-2: #c0a6b6;
+  --text-3: #8a7183;
+
+  --glow: rgba(255, 92, 138, .42);
+  --hero: radial-gradient(120% 140% at 10% 0%, rgba(255, 92, 138, .34) 0%, transparent 58%),
+          radial-gradient(90% 120% at 92% 6%, rgba(130, 92, 255, .26) 0%, transparent 62%);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------- Thème : Forêt */
+[data-theme="forest"] {
+  --accent: #2fd98b;
+  --accent-2: #8ff0c0;
+  --accent-contrast: #02170e;
+
+  --bg-0: #040d09;
+  --bg-1: #07140f;
+  --bg-2: #0c1d16;
+  --bg-3: #12291f;
+  --surface: rgba(255, 255, 255, .04);
+  --surface-2: rgba(255, 255, 255, .068);
+  --surface-hover: rgba(255, 255, 255, .1);
+  --border: rgba(255, 255, 255, .085);
+  --border-strong: rgba(255, 255, 255, .16);
+
+  --text: #eaf7f0;
+  --text-2: #9dbdac;
+  --text-3: #6b8878;
+
+  --glow: rgba(47, 217, 139, .38);
+  --hero: radial-gradient(120% 140% at 10% 0%, rgba(47, 217, 139, .3) 0%, transparent 58%),
+          radial-gradient(90% 120% at 95% 8%, rgba(54, 198, 255, .18) 0%, transparent 60%);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* -------------------------------------------------------- Thème : Braise */
+[data-theme="ember"] {
+  --accent: #ff8a3d;
+  --accent-2: #ffc08a;
+  --accent-contrast: #1d0b02;
+
+  --bg-0: #110803;
+  --bg-1: #1a0f08;
+  --bg-2: #24160d;
+  --bg-3: #301e12;
+  --surface: rgba(255, 255, 255, .042);
+  --surface-2: rgba(255, 255, 255, .07);
+  --surface-hover: rgba(255, 255, 255, .1);
+  --border: rgba(255, 255, 255, .09);
+  --border-strong: rgba(255, 255, 255, .17);
+
+  --text: #fdf1e7;
+  --text-2: #c4a893;
+  --text-3: #8d7462;
+
+  --glow: rgba(255, 138, 61, .4);
+  --hero: radial-gradient(120% 140% at 10% 0%, rgba(255, 138, 61, .32) 0%, transparent 58%),
+          radial-gradient(90% 120% at 94% 8%, rgba(255, 61, 87, .2) 0%, transparent 60%);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------- Thème : Océan */
+[data-theme="ocean"] {
+  --accent: #36c6ff;
+  --accent-2: #9ae2ff;
+  --accent-contrast: #021520;
+
+  --bg-0: #030c13;
+  --bg-1: #06121c;
+  --bg-2: #0a1b28;
+  --bg-3: #102636;
+  --surface: rgba(255, 255, 255, .04);
+  --surface-2: rgba(255, 255, 255, .068);
+  --surface-hover: rgba(255, 255, 255, .1);
+  --border: rgba(255, 255, 255, .085);
+  --border-strong: rgba(255, 255, 255, .16);
+
+  --text: #e9f6fd;
+  --text-2: #9ab6c8;
+  --text-3: #678393;
+
+  --glow: rgba(54, 198, 255, .4);
+  --hero: radial-gradient(120% 140% at 10% 0%, rgba(54, 198, 255, .32) 0%, transparent 58%),
+          radial-gradient(90% 120% at 94% 8%, rgba(92, 124, 255, .22) 0%, transparent 60%);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 24px 70px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------- Thème : Papier (clair) */
+[data-theme="paper"] {
+  --accent: #6b4bff;
+  --accent-2: #9c86ff;
+  --accent-contrast: #ffffff;
+
+  --bg-0: #eceaf3;
+  --bg-1: #f6f5f9;
+  --bg-2: #ffffff;
+  --bg-3: #f0eef6;
+  --surface: rgba(16, 12, 40, .035);
+  --surface-2: rgba(16, 12, 40, .06);
+  --surface-hover: rgba(16, 12, 40, .085);
+  --border: rgba(16, 12, 40, .1);
+  --border-strong: rgba(16, 12, 40, .2);
+
+  --text: #15122a;
+  --text-2: #595475;
+  --text-3: #8a85a3;
+
+  --glow: rgba(107, 75, 255, .3);
+  --hero: radial-gradient(120% 140% at 10% 0%, rgba(107, 75, 255, .2) 0%, transparent 56%),
+          radial-gradient(90% 120% at 94% 6%, rgba(255, 92, 138, .14) 0%, transparent 58%);
+  --shadow-sm: 0 2px 8px rgba(20, 16, 50, .08);
+  --shadow-md: 0 10px 28px rgba(20, 16, 50, .12);
+  --shadow-lg: 0 24px 60px rgba(20, 16, 50, .18);
+  color-scheme: light;
+}
+
+/* Accent personnalisé appliqué par l'utilisateur (paramètres) */
+[data-accent-override] {
+  --accent: var(--accent-custom, var(--accent));
+}
+
+/* Réduction des animations si le système le demande */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

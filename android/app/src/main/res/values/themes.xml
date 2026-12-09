@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fenetre noire, sans barre d'action : l'interface est entierement
+         dessinee en HTML comme sur le bureau. -->
+    <style name="Theme.CatMusic" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/cat_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/cat_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
+</resources>

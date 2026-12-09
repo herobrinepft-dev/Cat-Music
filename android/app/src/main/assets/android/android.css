@@ -1,0 +1,164 @@
+/* ============================================================
+   Cat Music — ajustements de la version Android
+   Injectee apres les feuilles du bureau : seules les differences
+   sont decrites ici (pas de barre de titre, interface tactile).
+   ============================================================ */
+
+html.is-android { --titlebar-h: 0px; }
+html.is-android body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+
+/* La fenetre Android n'a ni barre de titre ni raccourcis clavier */
+.is-android .titlebar,
+.is-android kbd,
+.is-android .drop-overlay,
+.is-android .ffmpeg-badge { display: none !important; }
+.is-android .app { grid-template-rows: 0 minmax(0, 1fr) var(--player-h); }
+
+/* Cibles tactiles plus confortables */
+.is-android .icon-btn { min-width: 40px; min-height: 40px; }
+.is-android .vq-remove { opacity: 1; }
+
+/* Elements propres a Android, caches sur grand ecran */
+.cm-tabbar, .cm-menu-btn, .cm-scrim { display: none; }
+
+/* ======================================================= telephone */
+@media (max-width: 760px) {
+  :root { --player-h: 64px; --sidebar-w: 280px; }
+
+  .is-android .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  .is-android .main { flex: 1; min-height: 0; order: 1; }
+  .is-android .playerbar { order: 2; flex: none; }
+  .is-android .cm-tabbar { order: 3; }
+
+  /* ---- barre laterale : tiroir coulissant ---- */
+  .is-android .sidebar {
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    width: min(var(--sidebar-w), 84vw);
+    z-index: 400;
+    transform: translateX(-102%);
+    transition: transform .26s cubic-bezier(.2, .8, .2, 1);
+    box-shadow: 0 0 40px rgba(0, 0, 0, .5);
+    padding-top: var(--cm-top, 0px);
+  }
+  .is-android .sidebar .nav-item span,
+  .is-android .sidebar .nav-sep span { display: initial; }
+  .is-android .sidebar .brand-text,
+  .is-android .sidebar .pl-meta { display: flex; }
+  .is-android .sidebar .nav-item,
+  .is-android .sidebar .pl-item { justify-content: flex-start; }
+  .is-android .sidebar .nav-sep { justify-content: space-between; }
+  .is-android.drawer-open .sidebar { transform: none; }
+
+  .cm-scrim {
+    position: fixed; inset: 0; z-index: 390;
+    background: rgba(0, 0, 0, .5);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .is-android .cm-scrim { display: block; }
+  .is-android.drawer-open .cm-scrim { opacity: 1; pointer-events: auto; }
+
+  /* ---- barre du haut compacte ---- */
+  .is-android .cm-menu-btn { display: inline-grid; }
+  .is-android .topbar { gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); }
+  .is-android .search-wrap { min-width: 0; flex: 1; }
+  .is-android .topbar-actions { gap: 4px; }
+  .is-android .topbar-actions .ghost-btn span,
+  .is-android .mode-opt span:not(:first-child) { display: none; }
+  .is-android #btnModeSwitch { display: none; }
+  .is-android .ghost-btn { padding: 0 10px; }
+  .is-android .view-host { padding-bottom: var(--sp-4); }
+  .is-android .view { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+
+  /* ---- panneau paroles / file : plein ecran ---- */
+  .is-android .rightpane {
+    position: fixed;
+    inset: 0 0 calc(var(--player-h) + 58px + var(--cm-bottom, 0px)) 0;
+    z-index: 300;
+    width: auto;
+  }
+
+  /* ---- mini lecteur ---- */
+  .is-android .playerbar {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: var(--player-h);
+    padding: 0 var(--sp-2) 0 var(--sp-3);
+    position: relative;
+  }
+  .is-android .pb-track { flex: 1; min-width: 0; cursor: pointer; gap: var(--sp-2); }
+  .is-android .pb-cover { width: 46px; height: 46px; }
+  .is-android .pb-info { flex: 1; }
+  .is-android .pb-center { flex: none; width: auto; display: flex; flex-direction: column; }
+  .is-android .pb-controls { gap: 2px; }
+  .is-android #btnShuffle,
+  .is-android #btnRepeat,
+  .is-android #btnNowPlaying,
+  .is-android .pb-right,
+  .is-android .pb-progress .time { display: none; }
+  .is-android .pb-progress {
+    position: absolute;
+    left: 0; right: 0; top: -3px;
+    width: auto; max-width: none;
+    height: 6px;
+    margin: 0;
+  }
+  .is-android .pb-progress .seek { width: 100%; height: 6px; }
+  .is-android .play-btn { width: 40px; height: 40px; }
+
+  /* ---- barre d'onglets ---- */
+  .is-android .cm-tabbar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    flex: none;
+    height: 58px;
+    background: var(--bg-1);
+    border-top: 1px solid var(--border);
+  }
+  .cm-tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+    border: 0; background: none;
+    color: var(--text-3);
+    font: inherit; font-size: 11px;
+  }
+  .cm-tab svg { width: 22px; height: 22px; }
+  .cm-tab.active { color: var(--accent); }
+
+  /* ---- listes et cartes ---- */
+  .is-android .cards,
+  .is-android .cards.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+  .is-android .track,
+  .is-android .tracklist-head { grid-template-columns: 30px minmax(0, 1fr) auto; gap: var(--sp-2); }
+  .is-android .track-album,
+  .is-android .track-dur,
+  .is-android .tracklist-head .col-album,
+  .is-android .tracklist-head > :nth-child(4) { display: none; }
+  /* Pas de survol au doigt : coeur et menu toujours visibles, le reste via « ... » */
+  .is-android .track-actions { opacity: 1; }
+  .is-android .track-actions .icon-btn:not(.fav):not(:last-child) { display: none; }
+  .is-android .hero h1,
+  .is-android .detail-info h1 { font-size: var(--fs-xl); }
+  .is-android .detail-art { width: 112px; height: 112px; }
+
+  /* ---- fenetres flottantes ---- */
+  .is-android .modal { width: calc(100vw - 24px); max-height: calc(100vh - 48px); padding: var(--sp-4); }
+  .is-android .toasts {
+    left: var(--sp-3); right: var(--sp-3);
+    bottom: calc(var(--player-h) + 70px + var(--cm-bottom, 0px));
+  }
+  .is-android .ctx-menu { max-width: calc(100vw - 16px); }
+  .is-android .settings-grid,
+  .is-android .sp-grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* ---- ecrans plein format ---- */
+  .is-android .np-grid { padding: 56px 20px 24px; }
+  .is-android .np-art { max-width: 72vw; }
+  .is-android .vp-queue { display: none; }
+}

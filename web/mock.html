@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<!-- Banc d'essai de l'interface : simule l'API Python pour inspecter le rendu
+     sans lancer l'application. Ouvrir web/mock.html dans un navigateur. -->
+<html lang="fr"><head><meta charset="utf-8"><title>Cat Music — aperçu</title></head>
+<body>
+<script>
+(function () {
+  const cover = (seed, c1, c2) =>
+    'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">
+         <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+           <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
+         </linearGradient></defs>
+         <rect width="300" height="300" fill="url(#g)"/>
+         <circle cx="220" cy="80" r="46" fill="rgba(255,255,255,.18)"/>
+         <text x="24" y="270" font-family="Segoe UI" font-size="34" font-weight="700"
+               fill="rgba(255,255,255,.85)">${seed}</text>
+       </svg>`);
+
+  const PALETTE = [
+    ['#7c5cff', '#ff5c8a'], ['#2fd98b', '#36c6ff'], ['#ff8a3d', '#ff3d57'],
+    ['#36c6ff', '#5c7cff'], ['#ff5c8a', '#825cff'], ['#ffb020', '#ff5c3d']
+  ];
+  const TITLES = [
+    ['Nuit de velours', 'Les Chats Synthétiques', 'Ronron Vol. 1', 214],
+    ['Miaou Nocturne', 'Félin Électrique', 'Griffes & Néons', 187],
+    ['Patte de velours', 'Minou Collective', 'Sieste Cosmique', 243],
+    ['Ronronnement', 'DJ Chaton', 'Boule de Poils EP', 198],
+    ['Toits de Paris', 'Les Gouttières', 'Nuit Urbaine', 256],
+    ['Lune et moustaches', 'Chat Botté', 'Contes Félins', 176],
+    ['Sieste au soleil', 'Lofi Cat', 'Études Paresseuses', 221],
+    ['Chasse nocturne', 'Panthère Douce', 'Ombres', 203],
+    ['Pelote de laine', 'Minou Collective', 'Sieste Cosmique', 165],
+    ['Croquettes blues', 'Félin Électrique', 'Griffes & Néons', 234],
+    ['Fenêtre ouverte', 'Les Gouttières', 'Nuit Urbaine', 189],
+    ['Coussin moelleux', 'DJ Chaton', 'Boule de Poils EP', 207]
+  ];
+  const track = (i, fav) => {
+    const [title, artist, album, duration] = TITLES[i % TITLES.length];
+    const [c1, c2] = PALETTE[i % PALETTE.length];
+    return {
+      id: 'yt:mock' + i, source: 'youtube', title, artist, album, duration,
+      cover_url: cover(title.slice(0, 2).toUpperCase(), c1, c2),
+      audio_url: '', is_local: i % 7 === 3, favorite: !!fav || i % 5 === 0,
+      played_at: Math.floor(Date.now() / 1000) - i * 3600, plays: 12 - i, meta: {}
+    };
+  };
+  const tracks = (n, offset = 0) =>
+    Array.from({ length: n }, (_, i) => track(i + offset));
+
+  const PLAYLISTS = [
+    { id: 1, name: 'Nuits félines', description: 'Pour les longues soirées', count: 24,
+      total_duration: 5280, updated_at: Date.now() / 1000 - 7200, cover_url: cover('NF', '#7c5cff', '#ff5c8a') },
+    { id: 2, name: 'Concentration', description: '', count: 18, total_duration: 4100,
+      updated_at: Date.now() / 1000 - 86400, cover_url: cover('CO', '#2fd98b', '#36c6ff') },
+    { id: 3, name: 'Réveil en douceur', description: '', count: 12, total_duration: 2600,
+      updated_at: Date.now() / 1000 - 260000, cover_url: cover('RD', '#ff8a3d', '#ff3d57') },
+    { id: 4, name: 'Soirée dansante', description: '', count: 31, total_duration: 7400,
+      updated_at: Date.now() / 1000 - 600000, cover_url: cover('SD', '#36c6ff', '#5c7cff') }
+  ];
+
+  const LYRICS = [
+    [7.3, 'Sous les toits endormis de la ville'], [11.8, 'Je marche sans bruit'],
+    [16.2, 'Les néons dessinent des îles'], [20.9, 'Au creux de la nuit'],
+    [25.4, ''], [28.1, 'Et je ronronne doucement'], [32.6, 'Au rythme du vent'],
+    [37.0, 'Les étoiles sont mes compagnes'], [41.5, 'Jusqu’au matin blanc'],
+    [46.0, 'Nuit de velours, nuit de velours'], [50.4, 'Je reviendrai toujours'],
+    [55.0, 'Nuit de velours, nuit de velours'], [59.6, 'Pour un dernier tour']
+  ].map(([time, text]) => ({ time, text }));
+
+  // Catalogue des effets, copie conforme de catmusic/effects.py
+  const FX_CATALOGUE ={
+    "effects": [
+      {
+        "id": "equalizer",
+        "name": "Égaliseur",
+        "icon": "sliders",
+        "description": "Égaliseur graphique 10 bandes, de 32 Hz à 16 kHz.",
+        "params": [
+          {
+            "key": "b0",
+            "label": "32 Hz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b1",
+            "label": "64 Hz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b2",
+            "label": "125 Hz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b3",
+            "label": "250 Hz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b4",
+            "label": "500 Hz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b5",
+            "label": "1 kHz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b6",
+            "label": "2 kHz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b7",
+            "label": "4 kHz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b8",
+            "label": "8 kHz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "b9",
+            "label": "16 kHz",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "bass_boost",
+        "name": "Bass Boost",
+        "icon": "bass",
+        "description": "Amplification des basses fréquences.",
+        "params": [
+          {
+            "key": "gain",
+            "label": "Intensité",
+            "min": 0,
+            "max": 18,
+            "default": 8,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "freq",
+            "label": "Fréquence",
+            "min": 40,
+            "max": 250,
+            "default": 110,
+            "step": 5,
+            "unit": "Hz",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "treble_boost",
+        "name": "Treble Boost",
+        "icon": "treble",
+        "description": "Amplification des aigus pour plus de clarté.",
+        "params": [
+          {
+            "key": "gain",
+            "label": "Intensité",
+            "min": 0,
+            "max": 15,
+            "default": 6,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "freq",
+            "label": "Fréquence",
+            "min": 2000,
+            "max": 12000,
+            "default": 6000,
+            "step": 100,
+            "unit": "Hz",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "vocal_boost",
+        "name": "Vocal Boost",
+        "icon": "mic",
+        "description": "Met les voix en avant et réduit légèrement les extrêmes.",
+        "params": [
+          {
+            "key": "gain",
+            "label": "Intensité",
+            "min": 0,
+            "max": 12,
+            "default": 6,
+            "step": 0.5,
+            "unit": "dB",
+            "hint": ""
+          },
+          {
+            "key": "freq",
+            "label": "Centre",
+            "min": 800,
+            "max": 4000,
+            "default": 2200,
+            "step": 50,
+            "unit": "Hz",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "audio_8d",
+        "name": "8D Audio",
+        "icon": "rotate",
+        "description": "Le son tourne réellement autour de l'auditeur (panoramique continu).",
+        "params": [
+          {
+            "key": "speed",
+            "label": "Vitesse de rotation",
+            "min": 0.05,
+            "max": 1.5,
+            "default": 0.22,
+            "step": 0.01,
+            "unit": "tr/s",
+            "hint": ""
+          },
+          {
+            "key": "width",
+            "label": "Rayon",
+            "min": 0.2,
+            "max": 1.0,
+            "default": 0.85,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          },
+          {
+            "key": "depth",
+            "label": "Profondeur",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.5,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "audio_3d",
+        "name": "3D Audio",
+        "icon": "cube",
+        "description": "Spatialisation immersive avec élévation et distance.",
+        "params": [
+          {
+            "key": "width",
+            "label": "Largeur",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.7,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          },
+          {
+            "key": "elevation",
+            "label": "Élévation",
+            "min": -1.0,
+            "max": 1.0,
+            "default": 0.35,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          },
+          {
+            "key": "distance",
+            "label": "Distance",
+            "min": 0.5,
+            "max": 3.0,
+            "default": 1.2,
+            "step": 0.1,
+            "unit": "",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "virtualizer",
+        "name": "Virtualizer",
+        "icon": "expand",
+        "description": "Élargissement stéréo par traitement milieu/côtés.",
+        "params": [
+          {
+            "key": "width",
+            "label": "Largeur stéréo",
+            "min": 0.0,
+            "max": 2.5,
+            "default": 1.6,
+            "step": 0.05,
+            "unit": "×",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "reverb",
+        "name": "Reverb",
+        "icon": "waves",
+        "description": "Réverbération de salle, du petit studio à la cathédrale.",
+        "params": [
+          {
+            "key": "mix",
+            "label": "Niveau",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.35,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          },
+          {
+            "key": "decay",
+            "label": "Longueur",
+            "min": 0.3,
+            "max": 6.0,
+            "default": 2.2,
+            "step": 0.1,
+            "unit": "s",
+            "hint": ""
+          },
+          {
+            "key": "damping",
+            "label": "Amortissement",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.4,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "echo",
+        "name": "Echo",
+        "icon": "echo",
+        "description": "Répétitions rythmiques du signal.",
+        "params": [
+          {
+            "key": "mix",
+            "label": "Niveau",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.3,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          },
+          {
+            "key": "time",
+            "label": "Délai",
+            "min": 0.05,
+            "max": 1.2,
+            "default": 0.33,
+            "step": 0.01,
+            "unit": "s",
+            "hint": ""
+          },
+          {
+            "key": "feedback",
+            "label": "Répétitions",
+            "min": 0.0,
+            "max": 0.85,
+            "default": 0.35,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          }
+        ]
+      },
+      {
+        "id": "nightcore",
+        "name": "Nightcore",
+        "icon": "fast",
+        "description": "Accélère la lecture et monte la hauteur du son.",
+        "params": [
+          {
+            "key": "rate",
+            "label": "Vitesse",
+            "min": 1.0,
+            "max": 1.6,
+            "default": 1.25,
+            "step": 0.01,
+            "unit": "×",
+            "hint": ""
+          }
+        ],
+        "exclusive": "speed"
+      },
+      {
+        "id": "slowed",
+        "name": "Slowed + Reverb",
+        "icon": "slow",
+        "description": "Ralentit la lecture, baisse la hauteur et ajoute de l'espace.",
+        "params": [
+          {
+            "key": "rate",
+            "label": "Vitesse",
+            "min": 0.6,
+            "max": 1.0,
+            "default": 0.85,
+            "step": 0.01,
+            "unit": "×",
+            "hint": ""
+          },
+          {
+            "key": "mix",
+            "label": "Réverbération",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.45,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          }
+        ],
+        "exclusive": "speed"
+      },
+      {
+        "id": "mono",
+        "name": "Mono",
+        "icon": "mono",
+        "description": "Fusionne les canaux gauche et droit en un signal unique.",
+        "params": [
+          {
+            "key": "amount",
+            "label": "Dosage",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 1.0,
+            "step": 0.05,
+            "unit": "",
+            "hint": ""
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "normal",
+        "name": "Normal",
+        "icon": "check",
+        "description": "Aucun effet, son d'origine.",
+        "effects": {}
+      },
+      {
+        "id": "bass",
+        "name": "Bass Boost",
+        "icon": "bass",
+        "description": "Basses profondes et présentes.",
+        "effects": {
+          "bass_boost": {
+            "gain": 10,
+            "freq": 100
+          },
+          "equalizer": {
+            "b0": 5,
+            "b1": 4,
+            "b2": 2
+          }
+        }
+      },
+      {
+        "id": "8d",
+        "name": "8D Audio",
+        "icon": "rotate",
+        "description": "Le son tourne autour de votre tête.",
+        "effects": {
+          "audio_8d": {
+            "speed": 0.22,
+            "width": 0.9,
+            "depth": 0.6
+          },
+          "reverb": {
+            "mix": 0.25,
+            "decay": 2.0,
+            "damping": 0.4
+          },
+          "bass_boost": {
+            "gain": 5,
+            "freq": 110
+          }
+        }
+      },
+      {
+        "id": "spatial",
+        "name": "Spatial",
+        "icon": "cube",
+        "description": "Scène large et aérée.",
+        "effects": {
+          "audio_3d": {
+            "width": 0.8,
+            "elevation": 0.4,
+            "distance": 1.3
+          },
+          "virtualizer": {
+            "width": 1.8
+          },
+          "reverb": {
+            "mix": 0.22,
+            "decay": 1.8,
+            "damping": 0.5
+          }
+        }
+      },
+      {
+        "id": "nightcore",
+        "name": "Nightcore",
+        "icon": "fast",
+        "description": "Plus rapide, plus aigu.",
+        "effects": {
+          "nightcore": {
+            "rate": 1.25
+          },
+          "treble_boost": {
+            "gain": 4,
+            "freq": 6000
+          }
+        }
+      },
+      {
+        "id": "slowed",
+        "name": "Slowed + Reverb",
+        "icon": "slow",
+        "description": "Ralenti et enveloppant.",
+        "effects": {
+          "slowed": {
+            "rate": 0.85,
+            "mix": 0.5
+          },
+          "reverb": {
+            "mix": 0.5,
+            "decay": 3.2,
+            "damping": 0.3
+          },
+          "bass_boost": {
+            "gain": 4,
+            "freq": 90
+          }
+        }
+      }
+    ],
+    "eq_bands": [
+      32,
+      64,
+      125,
+      250,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000
+    ],
+    "defaults": {
+      "enabled": {
+        "equalizer": false,
+        "bass_boost": false,
+        "treble_boost": false,
+        "vocal_boost": false,
+        "audio_8d": false,
+        "audio_3d": false,
+        "virtualizer": false,
+        "reverb": false,
+        "echo": false,
+        "nightcore": false,
+        "slowed": false,
+        "mono": false
+      },
+      "params": {
+        "equalizer": {
+          "b0": 0,
+          "b1": 0,
+          "b2": 0,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0,
+          "b6": 0,
+          "b7": 0,
+          "b8": 0,
+          "b9": 0
+        },
+        "bass_boost": {
+          "gain": 8,
+          "freq": 110
+        },
+        "treble_boost": {
+          "gain": 6,
+          "freq": 6000
+        },
+        "vocal_boost": {
+          "gain": 6,
+          "freq": 2200
+        },
+        "audio_8d": {
+          "speed": 0.22,
+          "width": 0.85,
+          "depth": 0.5
+        },
+        "audio_3d": {
+          "width": 0.7,
+          "elevation": 0.35,
+          "distance": 1.2
+        },
+        "virtualizer": {
+          "width": 1.6
+        },
+        "reverb": {
+          "mix": 0.35,
+          "decay": 2.2,
+          "damping": 0.4
+        },
+        "echo": {
+          "mix": 0.3,
+          "time": 0.33,
+          "feedback": 0.35
+        },
+        "nightcore": {
+          "rate": 1.25
+        },
+        "slowed": {
+          "rate": 0.85,
+          "mix": 0.45
+        },
+        "mono": {
+          "amount": 1.0
+        }
+      },
+      "preset": "normal",
+      "master": 1.0
+    }
+  };
+
+  const VIDEO_TITLES = [
+    ['Nuit de velours (clip officiel)', 'Les Chats Synthétiques', 214],
+    ['Miaou Nocturne — Live à Paris', 'Félin Électrique', 268],
+    ['Patte de velours (visualizer)', 'Minou Collective', 196],
+    ['Ronronnement — clip animé', 'DJ Chaton', 233],
+    ['Toits de Paris (version acoustique)', 'Les Chats Synthétiques', 187],
+    ['Lune et moustaches', 'Félin Électrique', 245],
+    ['Sieste au soleil (clip)', 'Minou Collective', 203],
+    ['Griffes de velours — behind the scenes', 'DJ Chaton', 311]
+  ];
+  const videos = (count, offset = 0) => Array.from({ length: count }, (_, i) => {
+    const [title, artist, duration] = VIDEO_TITLES[(i + offset) % VIDEO_TITLES.length];
+    return {
+      id: `ytv:mock${i + offset}`, source: 'youtube', source_id: `mock${i + offset}`,
+      title, artist, duration, favorite: (i + offset) % 4 === 0,
+      thumbnail: '', url: 'https://example.invalid/watch',
+      thumb_url: cover(title.slice(0, 2).toUpperCase(),
+                       ['#7c5cff', '#2fd98b', '#ff8a3d', '#36c6ff'][(i + offset) % 4],
+                       ['#ff5c8a', '#36c6ff', '#ff3d57', '#5c7cff'][(i + offset) % 4]),
+      video_url: '', hd_url: '',
+      meta: { uploader: artist + ' — officiel', view_count: 1200000 + i * 98765 }
+    };
+  });
+
+  let videoState = { queue: [], cursor: -1, current: null, repeat: 'off',
+                     has_next: false, has_previous: false, ended: false };
+
+  const okResp = (data) => Promise.resolve({ ok: true, data, error: null, code: null });
+
+  let fxState = JSON.parse(JSON.stringify(FX_CATALOGUE.defaults));
+  // Aperçu d'un préréglage actif : mock.html?fx=8d#effects
+  (function () {
+    const want = new URLSearchParams(location.search).get('fx');
+    const preset = want && FX_CATALOGUE.presets.find((p) => p.id === want);
+    if (!preset) return;
+    Object.entries(preset.effects || {}).forEach(([eid, params]) => {
+      fxState.enabled[eid] = true;
+      Object.assign(fxState.params[eid], params);
+    });
+    fxState.preset = preset.id;
+  })();
+  const winState = { maximized: false, fullscreen: false };
+
+  const current = Object.assign(track(0), { favorite: true });
+
+  const playerState = {
+    queue: tracks(8), cursor: 0, current, shuffle: true, repeat: 'all',
+    volume: 0.72, position: 48, playing: true,
+    context: { type: 'playlist', id: 1, name: 'Nuits félines' },
+    has_next: true, has_previous: false
+  };
+
+  window.pywebview = { api: {
+    bootstrap: () => okResp({
+      app: { name: 'Cat Music', version: '1.0.0', base_url: '', ffmpeg: true,
+             ffmpeg_path: 'C:/ffmpeg/bin/ffmpeg.exe', data_dir: 'C:/Users/.../CatMusic',
+             download_dir: 'C:/Users/.../CatMusic/downloads', log_path: 'C:/.../catmusic.log' },
+      settings: { theme: window.MOCK_THEME || 'midnight', volume: '0.72', shuffle: '1',
+                  repeat: 'all', audio_quality: 'best', lyrics_enabled: '1',
+                  notifications: '1', download_format: 'm4a', accent: '#7c5cff',
+                  autoplay_related: '1',
+                  // Dans l'apercu, l'ecran de lecture ne s'ouvre que sur demande :
+                  // mock.html?np=1
+                  now_playing_auto:
+                    new URLSearchParams(location.search).has('np') ? '1' : '0' },
+      themes: [
+        { id: 'midnight', name: 'Minuit', accent: '#7c5cff', swatch: ['#0b0b14', '#7c5cff'] },
+        { id: 'nebula', name: 'Nébuleuse', accent: '#ff5c8a', swatch: ['#120b1c', '#ff5c8a'] },
+        { id: 'forest', name: 'Forêt', accent: '#2fd98b', swatch: ['#07140f', '#2fd98b'] },
+        { id: 'ember', name: 'Braise', accent: '#ff8a3d', swatch: ['#1a0f08', '#ff8a3d'] },
+        { id: 'ocean', name: 'Océan', accent: '#36c6ff', swatch: ['#06121c', '#36c6ff'] },
+        { id: 'paper', name: 'Papier (clair)', accent: '#6b4bff', swatch: ['#f6f5f9', '#6b4bff'] }
+      ],
+      player: playerState,
+      stats: { tracks: 142, playlists: 4, favorites: 23, plays: 318, seconds_listened: 54300 },
+      effects: { catalogue: FX_CATALOGUE, state: fxState },
+      window: { maximized: false, fullscreen: false },
+      video: { state: videoState, ffmpeg: true }
+    }),
+    get_home: () => okResp({
+      greeting: 'Bonsoir', recent: tracks(10), resume: track(0),
+      most_played: tracks(8, 2), favorites: tracks(6, 1), playlists: PLAYLISTS,
+      top_artists: [
+        { artist: 'Les Chats Synthétiques', plays: 48, cover_url: cover('LC', '#7c5cff', '#ff5c8a') },
+        { artist: 'Félin Électrique', plays: 31, cover_url: cover('FE', '#2fd98b', '#36c6ff') },
+        { artist: 'Minou Collective', plays: 27, cover_url: cover('MC', '#ff8a3d', '#ff3d57') },
+        { artist: 'DJ Chaton', plays: 19, cover_url: cover('DJ', '#36c6ff', '#5c7cff') }
+      ],
+      stats: { tracks: 142, playlists: 4, favorites: 23, plays: 318, seconds_listened: 54300 },
+      has_data: true
+    }),
+    get_recommendations: () => okResp([
+      { title: 'Parce que vous écoutez Les Chats Synthétiques',
+        subtitle: 'Recommandé pour vous', tracks: tracks(8, 3) },
+      { title: 'Chill électro', subtitle: 'À découvrir', tracks: tracks(8, 5) }
+    ]),
+    search: (q) => okResp({ query: q, tracks: tracks(12), local: tracks(2, 4) }),
+    get_library: () => okResp({ tracks: tracks(12),
+      stats: { tracks: 142, playlists: 4, favorites: 23, plays: 318, seconds_listened: 54300 } }),
+    get_favorites: () => okResp(tracks(9).map((t) => Object.assign(t, { favorite: true }))),
+    get_history: () => okResp(tracks(11)),
+    get_playlists: () => okResp(PLAYLISTS),
+    get_playlist: (id) => okResp(Object.assign({}, PLAYLISTS[0], { id, tracks: tracks(10) })),
+    get_downloads: () => okResp({ jobs: {}, tracks: tracks(5).map((t) =>
+      Object.assign(t, { is_local: true })), folder: 'C:/Users/.../CatMusic/downloads' }),
+    get_lyrics: () => okResp({ synced: true, lines: LYRICS, plain: '', plain_lines: [],
+      instrumental: false, source: 'lrclib',
+      match: { artist: 'Les Chats Synthétiques', title: 'Nuit de velours',
+               album: 'Ronron Vol. 1', duration: 214, id: 1 } }),
+    get_diagnostics: () => okResp({ python: '3.13.15', platform: 'win32', ffmpeg: true,
+      ffmpeg_path: 'C:/ffmpeg/bin/ffmpeg.exe', server: 'http://127.0.0.1:8731',
+      data_dir: 'C:/Users/.../CatMusic', download_dir: 'C:/Users/.../CatMusic/downloads',
+      log_path: 'C:/.../catmusic.log', db_path: 'C:/.../catmusic.db',
+      formats: ['.mp3', '.m4a', '.flac'],
+      stats: { tracks: 142, playlists: 4, favorites: 23, plays: 318, seconds_listened: 54300 } }),
+    get_player_state: () => okResp(playerState),
+    set_setting: () => okResp({ theme: 'midnight', notifications: '1' }),
+    set_playing: () => okResp({ playing: true }),
+    report_progress: () => okResp({ position: 48 }),
+    set_volume: () => okResp({ volume: 0.72 }),
+    toggle_favorite: () => okResp({ track_id: 'yt:mock0', favorite: true }),
+    search_lyrics: () => okResp([]),
+    play: () => okResp(playerState), next_track: () => okResp(playerState),
+    previous_track: () => okResp(playerState), jump_to: () => okResp(playerState),
+    enqueue: () => okResp(playerState), clear_queue: () => okResp(playerState),
+    remove_from_queue: () => okResp(playerState), move_in_queue: () => okResp(playerState),
+    toggle_shuffle: () => okResp({ shuffle: true, player: playerState }),
+    toggle_repeat: () => okResp({ repeat: 'all' }),
+
+    // --- fenetre sans bordure
+    window_minimize: () => okResp({ minimized: true }),
+    window_toggle_maximize: () => { winState.maximized = !winState.maximized;
+      return okResp({ maximized: winState.maximized }); },
+    window_toggle_fullscreen: () => { winState.fullscreen = !winState.fullscreen;
+      return okResp({ fullscreen: winState.fullscreen }); },
+    window_close: () => okResp(true),
+    window_state: () => okResp(winState),
+
+    // --- effets audio
+    get_effects: () => okResp({ catalogue: FX_CATALOGUE, state: fxState }),
+    set_effects: (state) => { fxState = state; return okResp({ state: fxState, active: [], speed: 1 }); },
+    apply_effect_preset: (id) => {
+      const preset = FX_CATALOGUE.presets.find((p) => p.id === id) || FX_CATALOGUE.presets[0];
+      fxState = JSON.parse(JSON.stringify(FX_CATALOGUE.defaults));
+      Object.entries(preset.effects || {}).forEach(([eid, params]) => {
+        fxState.enabled[eid] = true;
+        Object.assign(fxState.params[eid], params);
+      });
+      fxState.preset = preset.id;
+      return okResp({ state: fxState, active: [], speed: 1 });
+    },
+    reset_effects: () => { fxState = JSON.parse(JSON.stringify(FX_CATALOGUE.defaults));
+      return okResp({ state: fxState, active: [], speed: 1 }); },
+    preview_effects_chain: () => okResp({ chain: 'bass=g=10:f=100,alimiter=limit=0.95', active: [], speed: 1 }),
+    export_with_effects: () => okResp({ status: 'exporting', chain: 'bass=g=10' }),
+
+    // --- mode Video
+    search_videos: (q) => okResp({ query: q, videos: videos(12) }),
+    get_video_home: () => okResp({
+      recent: videos(6), favorites: videos(4, 2),
+      suggestions: [
+        { artist: 'Les Chats Synthétiques', plays: 48 },
+        { artist: 'Félin Électrique', plays: 31 },
+        { artist: 'Minou Collective', plays: 27 }
+      ],
+      has_data: true, ffmpeg: true
+    }),
+    get_artist_clips: (a) => okResp({ artist: a, videos: videos(8) }),
+    get_video_info: () => okResp(videos(1)[0]),
+    play_video: (video, list, index) => {
+      const queue = (list && list.length) ? list : [video];
+      videoState = {
+        queue, cursor: index || 0, current: queue[index || 0], repeat: 'off',
+        has_next: (index || 0) + 1 < queue.length, has_previous: (index || 0) > 0,
+        ended: false
+      };
+      return okResp(videoState);
+    },
+    get_video_state: () => okResp(videoState),
+    get_video_stream: () => okResp({
+      video: videoState.current || videos(1)[0], width: 640, height: 360,
+      max_height: 1080, mime: 'video/mp4', duration: 214,
+      hd_available: true, filesize: 12929456
+    }),
+    next_video: () => {
+      if (videoState.cursor + 1 < videoState.queue.length) videoState.cursor += 1;
+      videoState.current = videoState.queue[videoState.cursor];
+      videoState.has_previous = videoState.cursor > 0;
+      videoState.has_next = videoState.cursor + 1 < videoState.queue.length;
+      return okResp(videoState);
+    },
+    previous_video: () => {
+      if (videoState.cursor > 0) videoState.cursor -= 1;
+      videoState.current = videoState.queue[videoState.cursor];
+      videoState.has_previous = videoState.cursor > 0;
+      videoState.has_next = videoState.cursor + 1 < videoState.queue.length;
+      return okResp(videoState);
+    },
+    jump_video: (i) => {
+      videoState.cursor = i;
+      videoState.current = videoState.queue[i];
+      return okResp(videoState);
+    },
+    enqueue_video: (list) => {
+      videoState.queue = videoState.queue.concat(list);
+      return okResp(videoState);
+    },
+    remove_from_video_queue: (i) => {
+      videoState.queue.splice(i, 1);
+      return okResp(videoState);
+    },
+    clear_video_queue: () => {
+      videoState = { queue: [], cursor: -1, current: null, repeat: 'off',
+                     has_next: false, has_previous: false, ended: false };
+      return okResp(videoState);
+    },
+    toggle_video_repeat: () => okResp({ repeat: 'off' }),
+    report_video_progress: () => okResp({ seconds: 0 }),
+    toggle_video_favorite: (v) => okResp({ video_id: v.id, favorite: !v.favorite }),
+    get_video_favorites: () => okResp(videos(6, 1)),
+    get_video_history: () => okResp(videos(9)),
+    clear_video_history: () => okResp(true),
+    open_external: () => okResp('ok'),
+    // Spotify : mock.html?spotify=setup|login pour les autres états (défaut : connecté)
+    spotify_status: () => {
+      const mode = new URLSearchParams(location.search).get('spotify') || 'connected';
+      return okResp({
+        configured: mode !== 'setup', client_id: mode === 'setup' ? '' : '0123456789abcdef0123456789abcdef',
+        connected: mode === 'connected', logging_in: false,
+        user: mode === 'connected' ? { id: 'minou', name: 'Minou Mélomane', image: '', image_url: '' } : null,
+        redirect_uri: 'http://127.0.0.1:8975/callback',
+        job: { id: 'sp1', status: 'running', stage: 'match', name: 'Soirée électro', done: 37,
+               total: 112, matched: 35, current: 'Daft Punk — One More Time', playlist_id: 3 },
+        links: mode === 'connected' ? [
+          { playlist_id: 1, playlist_name: 'Nuits félines', count: 24, total: 25, source: 'playlist:x',
+            synced_at: Date.now() / 1000 - 3 * 3600, cover_url: cover('NF', '#7c5cff', '#ff5c8a'),
+            missing: [{ title: 'Chat perché (démo)', artist: 'Les Gouttières' }] }
+        ] : []
+      });
+    },
+    spotify_playlists: () => okResp([
+      { id: 'liked', name: 'Titres likés', liked: true, owned: true, count: 342, owner: 'Vous', cover_url: '', linked_playlist: null, url: '' },
+      { id: 'a', name: 'Nuits félines', owned: true, count: 25, owner: 'Minou', cover_url: cover('NF', '#7c5cff', '#ff5c8a'), linked_playlist: 1, url: '' },
+      { id: 'b', name: 'Soirée électro', owned: true, count: 112, owner: 'Minou', cover_url: cover('SE', '#ff8a3d', '#ff3d57'), linked_playlist: null, url: '' },
+      { id: 'c', name: 'Road trip 2026', owned: false, collaborative: true, count: 64, owner: 'Félix', cover_url: cover('RT', '#36c6ff', '#5c7cff'), linked_playlist: null, url: '' },
+      { id: 'd', name: 'Lo-fi pour ronronner', owned: false, count: null, owner: 'Lofi Cats', cover_url: cover('LO', '#2fd98b', '#36c6ff'), linked_playlist: null, url: '' }
+    ]),
+    spotify_set_client_id: () => okResp({}),
+    spotify_login: () => okResp({ url: '' }),
+    spotify_cancel_login: () => okResp(true),
+    spotify_logout: () => okResp({}),
+    spotify_import: () => okResp({ job: { id: 'sp2', status: 'running', stage: 'fetch', done: 0, total: 0, matched: 0 } }),
+    spotify_sync: () => okResp({ job: { id: 'sp3', status: 'running', stage: 'fetch', done: 0, total: 0, matched: 0 } }),
+    spotify_cancel: () => okResp(true)
+  } };
+
+  // Charge l'interface réelle dans la page
+  fetch('index.html').then((r) => r.text()).then((html) => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    document.head.insertAdjacentHTML('beforeend', doc.head.innerHTML);
+    document.body.innerHTML = doc.body.innerHTML;
+    Array.from(doc.body.querySelectorAll('script')).forEach((old) => {
+      const script = document.createElement('script');
+      script.src = old.src.replace(location.origin + '/', '');
+      script.async = false;
+      document.body.appendChild(script);
+    });
+    // Aperçu direct d'une vue : mock.html#effects
+    setTimeout(() => {
+      const view = location.hash.replace('#', '');
+      if (view && window.App) window.App.go(view);
+      // Aperçu du lecteur de clips : mock.html?clip=1#videos
+      if (new URLSearchParams(location.search).has('clip') && window.VideoMode) {
+        const list = videos(6);
+        window.VideoMode.state = {
+          queue: list, cursor: 0, current: list[0], repeat: 'off',
+          has_next: true, has_previous: false, ended: false
+        };
+        window.VideoMode.init();
+        window.VideoMode.show();
+        window.VideoMode.renderTrack();
+        window.VideoMode.renderQueue();
+        window.VideoMode.toggleQueue();
+        window.VideoMode.renderProgress();
+        window.VideoMode.renderVolume();
+        // Les commandes ne s'affichent qu'au survol : on les montre pour l'aperçu
+        document.getElementById('vpStage').classList.add('show-controls');
+        document.getElementById('vpFill').style.width = '38%';
+        document.getElementById('vpBuffer').style.width = '62%';
+        document.getElementById('vpTimeCurrent').textContent = '1:21';
+        document.getElementById('vpTimeTotal').textContent = '3:34';
+      }
+
+      // Aperçu de l'écran de lecture : mock.html?np=1
+      if (new URLSearchParams(location.search).has('np') && window.NowPlaying) {
+        window.NowPlaying.show();
+      }
+    }, 1200);
+
+    // Simule la progression de lecture pour les paroles
+    setTimeout(() => {
+      const audio = document.getElementById('audio');
+      Object.defineProperty(audio, 'duration', { get: () => 214 });
+      Object.defineProperty(audio, 'currentTime', { get: () => 48.5, set: () => {} });
+      if (window.Player) {
+        window.Player.renderProgress();
+        window.Player.setPlayingUI(true);
+      }
+      if (window.Lyrics) {
+        window.Lyrics.load(current).then(() => window.Lyrics.sync(48.5, true));
+      }
+    }, 2500);
+  });
+})();
+</script>
+</body></html>

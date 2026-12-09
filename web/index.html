@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat Music</title>
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/nowplaying.css">
+  <link rel="stylesheet" href="css/video.css">
+</head>
+<body>
+
+<!-- ===================== Icônes (sprite SVG) ===================== -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H10v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 1-5.29 14l-2.7 2.7a1 1 0 0 1-1.42-1.42l2.7-2.7A8 8 0 0 1 10 2m0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 3h3v18H4zm5 0h3v18H9zm6.2.4 2.9-.8 4.3 16-2.9.8z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.3-9A5.3 5.3 0 0 1 12 6.6 5.3 5.3 0 0 1 21.3 12c-1.8 4.3-9.3 9-9.3 9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m1 5v5.6l4 2.3-1 1.7-5-2.9V7z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-6 5 4-5 4z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16 6.3 10.3l1.4-1.4L11 12.2zM5 18h14v2H5z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8m8.4 4a8.4 8.4 0 0 1-.1 1.3l2.1 1.6-2 3.5-2.5-1a8.3 8.3 0 0 1-2.2 1.3L15.3 22h-4l-.4-2.3A8.3 8.3 0 0 1 8.7 18l-2.5 1-2-3.5 2.1-1.6a8.4 8.4 0 0 1 0-2.6L4.2 9.7l2-3.5 2.5 1a8.3 8.3 0 0 1 2.2-1.3L11.3 4h4l.4 2.3a8.3 8.3 0 0 1 2.2 1.3l2.5-1 2 3.5-2.1 1.6c.1.4.1.9.1 1.3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.87l12-7.5a1 1 0 0 0 0-1.74l-12-7.5A1 1 0 0 0 7 4.5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5.2v13.6a1 1 0 0 0 1.54.84l9.46-6.8V19h3V5h-3v6.16L6.54 4.36A1 1 0 0 0 5 5.2"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5.2v13.6a1 1 0 0 1-1.54.84L8 12.84V19H5V5h3v6.16l9.46-6.8A1 1 0 0 1 19 5.2"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8.5h-1.8c-1 0-1.6.4-2.4 1.5l-1 1.4-1.3-1.7 .8-1.1C12.6 6.7 13.8 6 15.2 6H17zM3 6h2.8c1.9 0 3.3 1 4.5 2.7l4 5.7c.8 1.1 1.4 1.6 2.4 1.6H17V13.5l4 4-4 4V19h-1.8c-1.9 0-3.3-1-4.5-2.7l-4-5.7C5.9 9.5 5.3 9 4.3 9H3zm0 9h2.8c.6 0 1-.1 1.5-.5l1.3 1.8c-.9.6-1.8.7-2.8.7H3z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M7 7h10v2.5l4-3.5-4-3.5V5H5v7h2zm10 10H7v-2.5l-4 3.5 4 3.5V19h12v-7h-2z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4zm12.5-1.3a6 6 0 0 1 0 8.6l-1.4-1.4a4 4 0 0 0 0-5.8zM19 5a9 9 0 0 1 0 14l-1.4-1.4a7 7 0 0 0 0-11.2z"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4zm13.6.3L19 10.7l-1.8 1.8 1.8 1.8-1.4 1.4-1.8-1.8-1.8 1.8-1.4-1.4 1.8-1.8-1.8-1.8 1.4-1.4 1.8 1.8z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3M5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-3.1A7 7 0 0 1 5 11"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path d="M3 5h14v2H3zm0 4h14v2H3zm0 4h9v2H3zm16-8h2v10.2a3 3 0 1 1-2-2.8z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 8h12l-1 13H7z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 17.3 16.1 5.2l2.7 2.7L6.7 20H4zM17.5 3.8l1.4-1.4 2.7 2.7-1.4 1.4z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l1.4-1.4 1.4 1.4-1.4 1.4a1 1 0 0 1-1.4 0M7.8 16.2a4 4 0 0 1 0-5.7l2.8-2.8 1.4 1.4-2.8 2.8a2 2 0 0 0 2.8 2.8l2.8-2.8 1.4 1.4-2.8 2.9a4 4 0 0 1-5.6 0m8.4-8.4-1.4-1.4 2.8-2.8a4 4 0 0 1 5.7 5.7l-2.9 2.8-1.4-1.4 2.8-2.8a2 2 0 0 0-2.8-2.8z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 5h6l2 2h10v12H3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9.5 17.6 4 12.1l1.4-1.4 4.1 4.1 9.1-9.1L20 7.1z"/></symbol>
+  <symbol id="i-cat" viewBox="0 0 24 24"><path d="M4 3l3.4 2.6a9.6 9.6 0 0 1 9.2 0L20 3l.6 5.2A8.7 8.7 0 0 1 21 11c0 5-4 9-9 9s-9-4-9-9c0-1 .1-1.9.4-2.8zm4.5 8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6m7 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6M12 15.2c-1 0-1.9.4-2.4 1l.9.8c.3-.4.9-.6 1.5-.6s1.2.2 1.5.6l.9-.8c-.5-.6-1.4-1-2.4-1"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2l1.8 5.4L19 9.2l-5.2 1.8L12 16.4l-1.8-5.4L5 9.2l5.2-1.8zM19 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M4 4h16v16H4zm2 2v12h12V6z"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M8 2h14v14h-4v-2h2V4H10v2H8zM2 8h14v14H2zm2 2v10h10V10z"/></symbol>
+  <symbol id="i-fx" viewBox="0 0 24 24"><path d="M3 10h2v4H3zm4-4h2v12H7zm4-3h2v18h-2zm4 5h2v8h-2zm4 3h2v2h-2z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 4h2v7H4zm0 9h2v7H4zM3 11h4v2H3zm8-7h2v3h-2zm0 5h2v11h-2zM10 7h4v2h-4zm8-3h2v11h-2zm0 13h2v3h-2zm-1-5h4v2h-4z"/></symbol>
+  <symbol id="i-bass" viewBox="0 0 24 24"><path d="M2 12a10 10 0 0 1 20 0 10 10 0 0 1-20 0m10-6a6 6 0 1 0 0 12 6 6 0 0 0 0-12m0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/></symbol>
+  <symbol id="i-treble" viewBox="0 0 24 24"><path d="M12 2c2 2.5 3 4.8 3 7 0 1.7-.6 3-1.6 4.3l.4 2.2A4.5 4.5 0 0 1 13 24c-2 0-3.5-1.4-3.5-3.3 0-1.5 1-2.7 2.4-3l-.3-1.6C9.3 17.4 8 19 8 21h-2c0-2.8 1.8-5.1 4.2-6.2l-.5-2.6C8 10.6 7 8.9 7 7c0-2.3 1.7-4.3 5-5m0 2.6C10.3 5.4 9 6.3 9 7.3c0 1 .5 1.9 1.5 2.8zm.6 13.4c-.7.1-1.2.7-1.2 1.4 0 .8.7 1.4 1.6 1.4.8 0 1.5-.6 1.5-1.5 0-.6-.4-1.1-1.1-1.3z"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.5 5.2l-1.9.7A6 6 0 0 0 6.7 11H10l-4 4-4-4h2.1A8 8 0 0 1 12 4m0 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3L18.5 8 12 11.7 5.5 8zM5 9.7l6 3.4v6.6l-6-3.3zm14 0v6.7l-6 3.3v-6.6z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="M3 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m16 4.2 4-2.4v10.4l-4-2.4z"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h5V3z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M2 11h4V7l5 5-5 5v-4H2zm20 1-5-5v4h-4v2h4v4zM11 2h2v20h-2z"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 7c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2v2c-2 0-2-2-4-2s-2 2-4 2-2-2-4-2-2 2-4 2-2-2-4-2zm0 6c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2 2 2 4 2v2c-2 0-2-2-4-2s-2 2-4 2-2-2-4-2-2 2-4 2-2-2-4-2z"/></symbol>
+  <symbol id="i-echo" viewBox="0 0 24 24"><path d="M3 9h2v6H3zm4-3h2v12H7zm4-3h2v18h-2zm4 5h2v8h-2zm4 2h2v4h-2z" opacity=".95"/></symbol>
+  <symbol id="i-fast" viewBox="0 0 24 24"><path d="M3 5.5v13a1 1 0 0 0 1.55.83L13 13.6V19h2V5h-2v5.4L4.55 4.67A1 1 0 0 0 3 5.5M17 5h2v14h-2z"/></symbol>
+  <symbol id="i-slow" viewBox="0 0 24 24"><path d="M21 5.5v13a1 1 0 0 1-1.55.83L11 13.6V19H9V5h2v5.4l8.45-5.73A1 1 0 0 1 21 5.5M5 5h2v14H5z"/></symbol>
+  <symbol id="i-mono" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M8 2h2v5h4V2h2v5h2v5a6 6 0 0 1-5 5.9V22h-2v-4.1A6 6 0 0 1 6 12V7h2zm0 7v3a4 4 0 0 0 8 0V9z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 7.5 5.2l-1.9.7A6 6 0 0 0 6.7 11H10l-4 4-4-4h2.1A8 8 0 0 1 12 4m0 16a8 8 0 0 1-7.5-5.2l1.9-.7A6 6 0 0 0 17.3 13H14l4-4 4 4h-2.1A8 8 0 0 1 12 20"/></symbol>
+</svg>
+
+<!-- ===================== Écran de démarrage ===================== -->
+<div id="splash" class="splash pywebview-drag-region">
+  <div class="splash-logo"><svg><use href="#i-cat"/></svg></div>
+  <div class="splash-name">Cat Music</div>
+  <div class="splash-bar"><span></span></div>
+  <div class="splash-status" id="splashStatus">Démarrage…</div>
+</div>
+
+<!-- ===================== Application ===================== -->
+<div class="app" id="app" hidden>
+
+  <!-- ---------- Barre de titre personnalisée (fenêtre sans bordure) ---------- -->
+  <header class="titlebar" id="titlebar">
+    <div class="titlebar-drag pywebview-drag-region" id="titlebarDrag">
+      <div class="titlebar-brand">
+        <svg><use href="#i-cat"/></svg>
+        <span>Cat Music</span>
+      </div>
+      <div class="titlebar-now" id="titlebarNow"></div>
+    </div>
+    <div class="titlebar-controls">
+      <button class="win-btn" id="winMinimize" title="Réduire" aria-label="Réduire">
+        <svg><use href="#i-min"/></svg>
+      </button>
+      <button class="win-btn" id="winMaximize" title="Agrandir" aria-label="Agrandir">
+        <svg id="winMaxIcon"><use href="#i-max"/></svg>
+      </button>
+      <button class="win-btn close" id="winClose" title="Fermer" aria-label="Fermer">
+        <svg><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ---------- Barre latérale ---------- -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><svg><use href="#i-cat"/></svg></div>
+      <div class="brand-text">
+        <strong>Cat&nbsp;Music</strong>
+        <span id="brandVersion">v1.0</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="home"><svg><use href="#i-home"/></svg><span>Accueil</span></button>
+      <button class="nav-item" data-view="search"><svg><use href="#i-search"/></svg><span>Rechercher</span></button>
+      <button class="nav-item" data-view="library"><svg><use href="#i-library"/></svg><span>Bibliothèque</span></button>
+      <button class="nav-item" data-view="favorites"><svg><use href="#i-heart"/></svg><span>Favoris</span></button>
+      <button class="nav-item" data-view="history"><svg><use href="#i-clock"/></svg><span>Historique</span></button>
+      <button class="nav-item" data-view="videos"><svg><use href="#i-video"/></svg><span>Vidéos</span></button>
+      <button class="nav-item" data-view="effects"><svg><use href="#i-fx"/></svg><span>Effets audio</span></button>
+      <button class="nav-item" data-view="downloads"><svg><use href="#i-download"/></svg><span>Hors connexion</span></button>
+      <button class="nav-item" data-view="spotify"><svg><use href="#i-plug"/></svg><span>Spotify</span><i class="nav-badge" id="spotifyBadge" hidden></i></button>
+    </nav>
+
+    <div class="nav-sep">
+      <span>Playlists</span>
+      <button class="icon-btn sm" id="btnNewPlaylist" title="Nouvelle playlist (Ctrl+N)">
+        <svg><use href="#i-plus"/></svg>
+      </button>
+    </div>
+    <div class="playlist-nav" id="playlistNav"></div>
+
+    <div class="sidebar-foot">
+      <button class="nav-item" data-view="settings"><svg><use href="#i-settings"/></svg><span>Paramètres</span></button>
+      <div class="ffmpeg-badge" id="ffmpegBadge" hidden>
+        <svg><use href="#i-download"/></svg><span>FFmpeg absent</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ---------- Contenu principal ---------- -->
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="topbar-nav">
+        <button class="icon-btn" id="btnBack" title="Retour">
+          <svg style="transform:rotate(180deg)"><use href="#i-play"/></svg>
+        </button>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-icon"><use href="#i-search"/></svg>
+        <input type="search" id="globalSearch" placeholder="Rechercher un titre, un artiste, un album…" autocomplete="off" spellcheck="false">
+        <kbd>Ctrl&nbsp;K</kbd>
+      </div>
+      <div class="topbar-actions">
+        <button class="mode-switch" id="btnModeSwitch" title="Basculer entre musique et vidéo">
+          <span class="mode-opt active" data-mode="music"><svg><use href="#i-music"/></svg><span>Musique</span></span>
+          <span class="mode-opt" data-mode="video"><svg><use href="#i-video"/></svg><span>Vidéo</span></span>
+        </button>
+        <button class="ghost-btn" id="btnImportUrl" title="Importer depuis une URL">
+          <svg><use href="#i-link"/></svg><span>URL</span>
+        </button>
+        <button class="ghost-btn" id="btnImportFiles" title="Importer des fichiers audio">
+          <svg><use href="#i-folder"/></svg><span>Importer</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="view-host" id="viewHost"></div>
+  </main>
+
+  <!-- ---------- Panneau latéral droit (paroles / file) ---------- -->
+  <aside class="rightpane" id="rightpane" hidden>
+    <div class="rightpane-tabs">
+      <button class="pane-tab active" data-pane="lyrics"><svg><use href="#i-mic"/></svg>Paroles</button>
+      <button class="pane-tab" data-pane="queue"><svg><use href="#i-queue"/></svg>File d'attente</button>
+      <button class="icon-btn sm" id="btnClosePane" title="Fermer"><svg><use href="#i-close"/></svg></button>
+    </div>
+
+    <section class="pane-body" id="paneLyrics">
+      <div class="lyrics-head">
+        <div class="lyrics-meta" id="lyricsMeta">Aucune piste en lecture</div>
+        <div class="lyrics-tools">
+          <button class="icon-btn sm" id="btnLyricsSearch" title="Chercher d'autres paroles"><svg><use href="#i-search"/></svg></button>
+          <button class="icon-btn sm" id="btnLyricsRefresh" title="Recharger les paroles"><svg><use href="#i-refresh"/></svg></button>
+        </div>
+      </div>
+      <div class="lyrics-scroll" id="lyricsScroll">
+        <div class="lyrics-empty">Lancez une musique pour afficher les paroles synchronisées.</div>
+      </div>
+    </section>
+
+    <section class="pane-body" id="paneQueue" hidden>
+      <div class="queue-head">
+        <div id="queueContext">File d'attente</div>
+        <div class="queue-tools">
+          <button class="ghost-btn sm" id="btnQueueToPlaylist"><svg><use href="#i-plus"/></svg>Enregistrer</button>
+          <button class="ghost-btn sm" id="btnQueueClear"><svg><use href="#i-trash"/></svg>Vider</button>
+        </div>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </section>
+  </aside>
+
+  <!-- ---------- Barre de lecture ---------- -->
+  <!-- ============ Écran de lecture immersif (interface principale) ============ -->
+  <section class="np" id="nowPlaying" hidden aria-label="Lecture en cours">
+    <div class="np-backdrop" id="npBackdrop"></div>
+    <div class="np-veil"></div>
+
+    <button class="np-collapse" id="npCollapse" title="Réduire (Échap)" aria-label="Réduire l’écran de lecture">
+      <svg><use href="#i-close"/></svg>
+    </button>
+
+    <div class="np-grid">
+      <!-- Colonne gauche : le lecteur -->
+      <div class="np-player">
+        <div class="np-art" id="npArt">
+          <svg class="np-art-fallback"><use href="#i-cat"/></svg>
+          <img alt="" id="npArtImg" hidden>
+        </div>
+
+        <div class="np-meta">
+          <div class="np-meta-text">
+            <h1 class="np-title" id="npTitle">Rien en lecture</h1>
+            <p class="np-artist" id="npArtist">Cat Music</p>
+          </div>
+          <div class="np-meta-actions">
+            <button class="np-icon" id="npQueue" title="File d’attente (Q)" aria-label="File d’attente">
+              <svg><use href="#i-queue"/></svg>
+            </button>
+            <button class="np-icon fav" id="npFav" title="Ajouter aux favoris (F)" aria-label="Ajouter aux favoris">
+              <svg><use href="#i-heart"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="np-seek-row">
+          <div class="np-seek" id="npSeek" tabindex="0" role="slider"
+               aria-label="Progression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="np-seek-track">
+              <div class="np-seek-buffer" id="npSeekBuffer"></div>
+              <div class="np-seek-fill" id="npSeekFill"><i></i></div>
+            </div>
+          </div>
+          <div class="np-times">
+            <span id="npTimeCurrent">0:00</span>
+            <span id="npTimeTotal">0:00</span>
+          </div>
+        </div>
+
+        <div class="np-controls">
+          <button class="np-icon" id="npShuffle" title="Lecture aléatoire (S)" aria-label="Lecture aléatoire">
+            <svg><use href="#i-shuffle"/></svg>
+          </button>
+          <button class="np-icon" id="npPrev" title="Précédent (Ctrl+←)" aria-label="Précédent">
+            <svg><use href="#i-prev"/></svg>
+          </button>
+          <button class="np-play" id="npPlay" title="Lecture / Pause (Espace)" aria-label="Lecture ou pause">
+            <svg id="npPlayIcon"><use href="#i-play"/></svg>
+            <span class="spinner" id="npSpinner" hidden></span>
+          </button>
+          <button class="np-icon" id="npNext" title="Suivant (Ctrl+→)" aria-label="Suivant">
+            <svg><use href="#i-next"/></svg>
+          </button>
+          <button class="np-icon" id="npRepeat" title="Répétition (R)" aria-label="Répétition">
+            <svg><use href="#i-repeat"/></svg><i class="repeat-dot"></i>
+          </button>
+        </div>
+
+        <div class="np-volume">
+          <button class="np-icon sm" id="npMute" title="Couper le son (M)" aria-label="Couper le son">
+            <svg id="npVolIcon"><use href="#i-volume"/></svg>
+          </button>
+          <div class="np-vol" id="npVol" tabindex="0" role="slider"
+               aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">
+            <div class="np-vol-track"><div class="np-vol-fill" id="npVolFill"><i></i></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne droite : les paroles synchronisées -->
+      <div class="np-lyrics">
+        <div class="np-lyrics-scroll" id="npLyricsScroll"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== Mode Vidéo : lecteur de clips ==================== -->
+  <section class="vp" id="videoPlayer" hidden aria-label="Lecteur de clips">
+    <div class="vp-veil"></div>
+
+    <header class="vp-head">
+      <div class="vp-head-text">
+        <h1 id="vpTitle">Clip</h1>
+        <p id="vpArtist"></p>
+      </div>
+      <div class="vp-head-actions">
+        <button class="vp-icon fav" id="vpFav" title="Mettre en favori" aria-label="Mettre en favori">
+          <svg><use href="#i-heart"/></svg>
+        </button>
+        <button class="vp-icon" id="vpQueueToggle" title="File d’attente" aria-label="File d’attente">
+          <svg><use href="#i-queue"/></svg>
+        </button>
+        <button class="vp-icon close" id="vpClose" title="Fermer (Échap)" aria-label="Fermer">
+          <svg><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="vp-body">
+      <div class="vp-stage" id="vpStage">
+        <video id="videoEl" playsinline preload="metadata"></video>
+
+        <div class="vp-spinner" id="vpLoading" hidden><span class="spinner"></span></div>
+
+        <div class="vp-error" id="vpError" hidden>
+          <svg><use href="#i-close"/></svg>
+          <p id="vpErrorText">Ce clip est indisponible.</p>
+          <div class="vp-error-actions">
+            <button class="ghost-btn sm" id="vpRetry">Réessayer</button>
+            <button class="ghost-btn sm" id="vpSkip">Clip suivant</button>
+          </div>
+        </div>
+
+        <div class="vp-bigplay" id="vpBigPlay" hidden><svg><use href="#i-play"/></svg></div>
+
+        <div class="vp-controls" id="vpControls">
+          <div class="vp-seek" id="vpSeek" tabindex="0" role="slider"
+               aria-label="Progression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="vp-seek-track">
+              <div class="vp-seek-buffer" id="vpBuffer"></div>
+              <div class="vp-seek-fill" id="vpFill"><i></i></div>
+            </div>
+          </div>
+          <div class="vp-controls-row">
+            <button class="vp-icon" id="vpPrev" title="Clip précédent"><svg><use href="#i-prev"/></svg></button>
+            <button class="vp-icon play" id="vpPlay" title="Lecture / Pause"><svg id="vpPlayIcon"><use href="#i-play"/></svg></button>
+            <button class="vp-icon" id="vpNext" title="Clip suivant"><svg><use href="#i-next"/></svg></button>
+            <span class="vp-time"><b id="vpTimeCurrent">0:00</b> / <span id="vpTimeTotal">0:00</span></span>
+            <span class="vp-spacer"></span>
+            <button class="vp-quality" id="vpQuality" title="Qualité de lecture">SD</button>
+            <div class="vp-volume">
+              <button class="vp-icon" id="vpMute" title="Couper le son"><svg id="vpVolIcon"><use href="#i-volume"/></svg></button>
+              <div class="vp-vol" id="vpVol" tabindex="0" role="slider"
+                   aria-label="Volume du clip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                <div class="vp-vol-track"><div class="vp-vol-fill" id="vpVolFill"><i></i></div></div>
+              </div>
+            </div>
+            <button class="vp-icon" id="vpFullscreen" title="Plein écran (F)"><svg><use href="#i-expand"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="vp-queue" id="vpQueue">
+        <div class="vp-queue-head">
+          <h2>File d’attente</h2>
+          <button class="ghost-btn sm" id="vpQueueClear">Vider</button>
+        </div>
+        <div class="vp-queue-list" id="vpQueueList"></div>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="playerbar" id="playerbar">
+    <div class="pb-track">
+      <div class="pb-cover" id="pbCover">
+        <svg class="pb-cover-fallback"><use href="#i-cat"/></svg>
+        <img alt="" id="pbCoverImg" hidden>
+      </div>
+      <div class="pb-info">
+        <div class="pb-title" id="pbTitle">Rien en lecture</div>
+        <div class="pb-artist" id="pbArtist">Cat Music</div>
+      </div>
+      <button class="icon-btn sm fav" id="btnFav" title="Ajouter aux favoris (F)">
+        <svg><use href="#i-heart"/></svg>
+      </button>
+      <button class="icon-btn sm" id="btnNowPlaying" title="Écran de lecture (N)" aria-label="Écran de lecture">
+        <svg><use href="#i-expand"/></svg>
+      </button>
+    </div>
+
+    <div class="pb-center">
+      <div class="pb-controls">
+        <button class="icon-btn" id="btnShuffle" title="Lecture aléatoire (S)"><svg><use href="#i-shuffle"/></svg></button>
+        <button class="icon-btn" id="btnPrev" title="Précédent (Ctrl+←)"><svg><use href="#i-prev"/></svg></button>
+        <button class="play-btn" id="btnPlay" title="Lecture / Pause (Espace)">
+          <svg id="playIcon"><use href="#i-play"/></svg>
+          <span class="spinner" id="playSpinner" hidden></span>
+        </button>
+        <button class="icon-btn" id="btnNext" title="Suivant (Ctrl+→)"><svg><use href="#i-next"/></svg></button>
+        <button class="icon-btn" id="btnRepeat" title="Répétition (R)"><svg><use href="#i-repeat"/></svg><i class="repeat-dot"></i></button>
+      </div>
+      <div class="pb-progress">
+        <span class="time" id="timeCurrent">0:00</span>
+        <div class="seek" id="seek" tabindex="0" role="slider" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="seek-track"><div class="seek-buffer" id="seekBuffer"></div><div class="seek-fill" id="seekFill"><i class="seek-knob"></i></div></div>
+        </div>
+        <span class="time" id="timeTotal">0:00</span>
+      </div>
+    </div>
+
+    <div class="pb-right">
+      <button class="icon-btn" id="btnEffects" title="Effets audio (E)"><svg><use href="#i-fx"/></svg><i class="fx-dot"></i></button>
+      <button class="icon-btn" id="btnLyricsPane" title="Paroles (L)"><svg><use href="#i-mic"/></svg></button>
+      <button class="icon-btn" id="btnQueuePane" title="File d'attente (Q)"><svg><use href="#i-queue"/></svg></button>
+      <div class="volume">
+        <button class="icon-btn" id="btnMute" title="Couper le son (M)"><svg id="volIcon"><use href="#i-volume"/></svg></button>
+        <div class="vol-slider" id="volSlider" tabindex="0" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">
+          <div class="vol-track"><div class="vol-fill" id="volFill"><i class="vol-knob"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================== Éléments flottants ===================== -->
+<audio id="audio" preload="auto" crossorigin="anonymous"></audio>
+<div class="toasts" id="toasts"></div>
+<div class="ctx-menu" id="ctxMenu" hidden></div>
+
+<div class="modal-host" id="modalHost" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="drop-overlay" id="dropOverlay" hidden>
+  <div><svg><use href="#i-download"/></svg><p>Déposez vos fichiers audio pour les importer</p></div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/lyrics.js"></script>
+<script src="js/player.js"></script>
+<script src="js/views.js"></script>
+<script src="js/spotify.js"></script>
+<script src="js/nowplaying.js"></script>
+<script src="js/video.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
