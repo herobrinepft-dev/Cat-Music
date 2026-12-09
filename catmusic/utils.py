@@ -5,6 +5,7 @@ import functools
 import inspect
 import logging
 import re
+import sys
 import threading
 import traceback
 import unicodedata
@@ -31,14 +32,31 @@ def setup_logging(debug: bool = False) -> logging.Logger:
     except OSError:
         pass  # le fichier de log n'est pas vital
 
-    sh = logging.StreamHandler()
-    sh.setFormatter(fmt)
-    logger.addHandler(sh)
+    # L'executable Windows n'a pas de console : sys.stderr vaut alors None
+    if sys.stderr is not None:
+        sh = logging.StreamHandler()
+        sh.setFormatter(fmt)
+        logger.addHandler(sh)
     logger.propagate = False
     return logger
 
 
 log = setup_logging()
+
+
+def alert_user(message: str, title: str = "Cat Music") -> None:
+    """Affiche une erreur bloquante : dans la console si elle existe, sinon dans
+    une boite de dialogue Windows (executable installe, lance sans console)."""
+    if sys.stderr is not None:
+        print(message, file=sys.stderr)
+        return
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            ctypes.windll.user32.MessageBoxW(None, message, title, 0x10)  # MB_ICONERROR
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def get_logger(name: str) -> logging.Logger:

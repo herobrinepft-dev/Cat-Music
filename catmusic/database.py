@@ -129,21 +129,182 @@ CREATE INDEX IF NOT EXISTS idx_tracks_added   ON tracks(added_at DESC);
 """
 
 
+def _is_corruption(exc: BaseException) -> bool:
+    text = str(exc).lower()
+    return "malformed" in text or "not a database" in text or "corrupt" in text
+
+
 class Database:
     """Acces SQLite thread-safe (un verrou + une connexion partagee)."""
+
+    #: Chemin de la sauvegarde faite si la base a du etre reparee (sinon None).
+    recovered_from: str | None = None
 
     def __init__(self, path=DB_PATH) -> None:
         self.path = str(path)
         self._lock = threading.RLock()
-        self._conn = sqlite3.connect(self.path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        with self._lock:
-            self._conn.execute("PRAGMA journal_mode=WAL")
-            self._conn.execute("PRAGMA foreign_keys=ON")
-            self._conn.executescript(SCHEMA)
-            self._conn.commit()
+        self._conn = self._open_with_retry()
         self._seed_settings()
         log.info("Base de donnees prete : %s", self.path)
+
+    # ------------------------------------------------------------ ouverture
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.path, check_same_thread=False, timeout=15)
+        conn.row_factory = sqlite3.Row
+        try:
+            conn.execute("PRAGMA busy_timeout=15000")
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA foreign_keys=ON")
+            conn.executescript(SCHEMA)
+            conn.commit()
+        except BaseException:
+            conn.close()
+            raise
+        return conn
+
+    def _open_with_retry(self, attempts: int = 5) -> sqlite3.Connection:
+        """Ouvre la base en tolerant les erreurs passageres (autre instance en
+        train d'ecrire, index WAL en cours de reconstruction...). Si la base est
+        reellement endommagee, elle est sauvegardee puis reparee."""
+        last: sqlite3.DatabaseError | None = None
+        for attempt in range(attempts):
+            try:
+                conn = self._connect()
+                # Une base peut s'ouvrir normalement et cacher des pages abimees
+                # (index, historique...) qui ne plantent qu'a la lecture : on le
+                # detecte des le demarrage plutot qu'au milieu de l'interface.
+                if self._quick_check(conn):
+                    return conn
+                conn.close()
+                log.error("Verification de la base : pages endommagees detectees")
+                return self._recover()
+            except sqlite3.DatabaseError as exc:  # inclut OperationalError
+                last = exc
+                log.warning("Ouverture de la base (essai %d/%d) : %s",
+                            attempt + 1, attempts, exc)
+                time.sleep(0.4 * (attempt + 1))
+        if last is not None and _is_corruption(last) and not self._integrity_ok():
+            return self._recover()
+        raise CatMusicError(
+            "Impossible d'ouvrir la bibliotheque Cat Music. Une autre fenetre de "
+            "Cat Music est peut-etre deja ouverte : fermez-la puis reessayez.\n\n"
+            f"Detail : {last}"
+        )
+
+    def _integrity_ok(self) -> bool:
+        try:
+            conn = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, timeout=15)
+            try:
+                row = conn.execute("PRAGMA integrity_check").fetchone()
+                return bool(row) and row[0] == "ok"
+            finally:
+                conn.close()
+        except sqlite3.DatabaseError:
+            return False
+
+    @staticmethod
+    def _quick_check(conn: sqlite3.Connection) -> bool:
+        try:
+            rows = conn.execute("PRAGMA quick_check").fetchall()
+            return len(rows) == 1 and rows[0][0] == "ok"
+        except sqlite3.OperationalError as exc:
+            if not _is_corruption(exc):
+                return True  # base occupee : pas une corruption, on n'y touche pas
+            return False
+        except sqlite3.DatabaseError:
+            return False
+
+    def _recover(self) -> sqlite3.Connection:
+        """Sauvegarde la base endommagee, puis reconstruit une base saine en y
+        recopiant, table par table et au besoin ligne par ligne, tout ce qui
+        reste lisible. L'original n'est remplace qu'une fois la copie terminee."""
+        import os
+        import shutil
+
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        backup = f"{self.path}.corrompue-{stamp}"
+        for suffix in ("", "-wal", "-shm"):
+            if os.path.exists(self.path + suffix):
+                shutil.copy2(self.path + suffix, backup + suffix)
+        log.error("Base endommagee : sauvegarde dans %s, reparation...", backup)
+
+        fresh = f"{self.path}.reparation"
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            try:
+                os.remove(fresh + suffix)
+            except FileNotFoundError:
+                pass
+        dst = sqlite3.connect(fresh)
+        dst.executescript(SCHEMA)
+        report = self._salvage(backup, dst)
+        dst.commit()
+        dst.close()
+
+        for suffix in ("", "-wal", "-shm"):
+            try:
+                os.remove(self.path + suffix)
+            except FileNotFoundError:
+                pass
+        os.replace(fresh, self.path)
+        log.info("Reparation terminee : %s", report)
+        self.recovered_from = backup
+        return self._connect()
+
+    @staticmethod
+    def _salvage(source: str, dst: sqlite3.Connection, max_rows: int = 500_000) -> str:
+        """Copie les donnees lisibles de `source` dans `dst` (deja cree)."""
+        try:
+            src = sqlite3.connect(f"file:{source}?mode=ro", uri=True, timeout=15)
+        except sqlite3.DatabaseError as exc:
+            return f"base illisible ({exc})"
+        summary = []
+        try:
+            try:
+                tables = [r[0] for r in src.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+            except sqlite3.DatabaseError as exc:
+                return f"schema illisible ({exc})"
+            for table in tables:
+                try:
+                    dst_cols = [r[1] for r in dst.execute(f'PRAGMA table_info("{table}")')]
+                    src_cols = [r[1] for r in src.execute(f'PRAGMA table_info("{table}")')]
+                except sqlite3.DatabaseError:
+                    continue
+                cols = [c for c in dst_cols if c in src_cols]
+                if not cols:
+                    continue  # table inconnue de cette version
+                names = ", ".join(f'"{c}"' for c in cols)
+                insert = (f'INSERT OR IGNORE INTO "{table}" ({names}) '
+                          f'VALUES ({", ".join("?" for _ in cols)})')
+                try:
+                    rows = src.execute(f'SELECT {names} FROM "{table}"').fetchall()
+                    lost = 0
+                except sqlite3.DatabaseError:
+                    # lecture ligne par ligne pour contourner les pages abimees
+                    rows, lost = [], 0
+                    try:
+                        top = src.execute(f'SELECT max(rowid) FROM "{table}"').fetchone()[0] or 0
+                    except sqlite3.DatabaseError:
+                        top = 0
+                    for rowid in range(1, min(top, max_rows) + 1):
+                        try:
+                            row = src.execute(f'SELECT {names} FROM "{table}" WHERE rowid=?',
+                                              (rowid,)).fetchone()
+                            if row is not None:
+                                rows.append(row)
+                        except sqlite3.DatabaseError:
+                            lost += 1
+                copied = 0
+                for row in rows:
+                    try:
+                        dst.execute(insert, row)
+                        copied += 1
+                    except sqlite3.DatabaseError:
+                        lost += 1
+                summary.append(f"{table}={copied}" + (f" ({lost} perdues)" if lost else ""))
+        finally:
+            src.close()
+        return ", ".join(summary) or "aucune donnee"
 
     # ------------------------------------------------------------ primitives
     def query(self, sql: str, params: Iterable = ()) -> list[dict]:

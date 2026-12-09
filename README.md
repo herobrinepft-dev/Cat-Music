@@ -20,11 +20,12 @@ paroles synchronisées depuis **LRCLIB**, et sauvegarde complète en **SQLite**.
 8. [Effets audio](#effets-audio)
 9. [Connexion Spotify](#connexion-spotify)
 10. [Version Android](#version-android)
-11. [Raccourcis clavier](#raccourcis-clavier)
-12. [Architecture technique](#architecture-technique)
-13. [Où sont stockées mes données ?](#où-sont-stockées-mes-données-)
-14. [Dépannage](#dépannage)
-15. [Notes et limites](#notes-et-limites)
+11. [Installateur Windows](#installateur-windows)
+12. [Raccourcis clavier](#raccourcis-clavier)
+13. [Architecture technique](#architecture-technique)
+14. [Où sont stockées mes données ?](#où-sont-stockées-mes-données-)
+15. [Dépannage](#dépannage)
+16. [Notes et limites](#notes-et-limites)
 
 ---
 
@@ -129,8 +130,16 @@ Cat Music/
 │       ├── bridge.js       Remplace window.pywebview par le pont Kotlin
 │       └── android.css     Mise en page téléphone (tiroir, onglets, mini lecteur)
 │
+├── packaging/windows/      Installateur Windows
+│   ├── build.py            Construction complète (PyInstaller + FFmpeg + Inno Setup)
+│   ├── catmusic.spec       Recette PyInstaller (CatMusic.exe)
+│   ├── catmusic.iss        Script Inno Setup (installation, raccourcis, désinstallation)
+│   ├── catmusic.ico        Icône de l'application
+│   └── version_info.txt    Informations de version de l'exe
+│
 ├── .github/workflows/
-│   └── android.yml         Compilation automatique de l'APK (GitHub Actions)
+│   ├── android.yml         Compilation automatique de l'APK (GitHub Actions)
+│   └── windows.yml         Construction automatique de l'installateur Windows
 │
 └── web/                    Interface (HTML / CSS / JS, sans build)
     ├── index.html          Structure et icônes SVG
@@ -599,6 +608,80 @@ Android Studio ouvre directement le dossier `android/`.
   Music.
 - **NewPipeExtractor** évolue avec YouTube : si la recherche ou la lecture cesse
   de fonctionner, mettez à jour sa version dans `android/app/build.gradle.kts`.
+
+---
+
+## Installateur Windows
+
+Cat Music est distribué sous deux formes, sans Python à installer :
+
+- **`CatMusic.exe`** : un exécutable **autonome** (PyInstaller `--onefile`).
+  Un seul fichier d'environ 100 Mo qui contient tout (Python, interface,
+  yt-dlp, FFmpeg). Aucun dossier `_internal` : on le copie où l'on veut et on
+  double-clique dessus.
+- **`CatMusic-Setup.exe`** : l'installateur, qui installe ce même exe
+  avec raccourcis et désinstallation.
+
+Le **premier lancement** prend une quinzaine de secondes : FFmpeg est
+décompressé une fois pour toutes dans `%LOCALAPPDATA%\CatMusic\ffmpeg`. Les
+lancements suivants prennent environ 3 secondes, le temps que l'exe se
+décompresse dans un dossier temporaire (supprimé à la fermeture).
+
+### Ce que fait l'installateur
+
+- copie `CatMusic.exe` dans `C:\Program Files\Cat Music` (ou, au choix, pour
+  l'utilisateur courant seulement, sans droits administrateur) ;
+- crée un dossier **Cat Music** dans le menu Démarrer (application +
+  désinstallation) et, si la case est cochée, un raccourci sur le **Bureau** ;
+- **FFmpeg** est inclus dans l'exe : téléchargements convertis, clips en HD
+  et export avec effets fonctionnent immédiatement ;
+- installe **Microsoft WebView2** si le PC ne l'a pas encore (rare : il est
+  fourni avec Windows 11 et Windows 10 à jour) ;
+- s'enregistre dans **Paramètres → Applications** ; une nouvelle version
+  s'installe par-dessus l'ancienne et ferme Cat Music s'il est ouvert.
+
+La désinstallation retire le programme, les raccourcis et la copie de FFmpeg,
+puis **demande** s'il
+faut aussi effacer vos données (`%APPDATA%\CatMusic` : bibliothèque, playlists,
+réglages, musiques hors connexion). Répondre « Non » les conserve pour une
+réinstallation.
+
+### Récupérer l'installateur construit par GitHub
+
+Le workflow `.github/workflows/windows.yml` construit l'installateur à chaque
+modification de l'application, et à la demande (**Actions → Windows → Run
+workflow**). Téléchargez l'artefact `CatMusic-Windows` : il contient
+l'installateur et l'exe autonome. Sur un tag `v*`, les deux sont ajoutés à la
+Release GitHub, à côté de l'APK Android.
+
+### Le construire sur votre PC
+
+Prérequis : Python 3.10+, les dépendances, PyInstaller et
+[Inno Setup](https://jrsoftware.org/isdl.php) (`winget install JRSoftware.InnoSetup`).
+
+```powershell
+pip install -r requirements.txt pyinstaller
+python packaging/windows/build.py
+# -> build\windows\dist\CatMusic.exe          (exe autonome)
+# -> build\windows\CatMusic-Setup.exe     (installateur)
+```
+
+Le script télécharge FFmpeg et le programme d'installation de WebView2 la
+première fois (conservés dans `build\windows\cache`). Options utiles :
+
+| Option                    | Effet                                                    |
+|---------------------------|----------------------------------------------------------|
+| `--no-installer`          | s'arrête à l'exe autonome `build\windows\dist\CatMusic.exe` (Inno Setup inutile) |
+| `--ffmpeg-dir C:\ffmpeg\bin` | intègre votre propre FFmpeg au lieu de le télécharger |
+| `--no-ffmpeg`             | n'intègre pas FFmpeg (exe d'environ 30 Mo, démarrage plus rapide ; FFmpeg est alors cherché sur le PC) |
+| `--iscc chemin\ISCC.exe`  | indique où se trouve Inno Setup                          |
+
+La version affichée vient de `__version__` dans `catmusic/__init__.py`.
+
+> **Windows SmartScreen** : l'exe et l'installateur n'étant pas signés numériquement,
+> Windows peut afficher « Windows a protégé votre ordinateur ». Cliquez sur
+> **Informations complémentaires → Exécuter quand même**. Seul un certificat de
+> signature de code (payant) supprime cet avertissement.
 
 ---
 

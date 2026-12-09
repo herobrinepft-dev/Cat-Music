@@ -22,6 +22,34 @@ def _setup_console() -> None:
             pass  # flux redirige ou non reconfigurable : sans gravite
 
 
+_instance_mutex = None  # garde le verrou ouvert pendant toute la session
+
+
+def _acquire_single_instance() -> bool:
+    """Une seule fenetre Cat Music a la fois (deux instances se disputeraient la
+    base de donnees). Renvoie False si l'application est deja ouverte, apres
+    avoir ramene sa fenetre au premier plan."""
+    global _instance_mutex
+    if sys.platform != "win32":
+        return True
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        kernel32.CreateMutexW.restype = ctypes.c_void_p
+        _instance_mutex = kernel32.CreateMutexW(None, False, "Local\\CatMusic.SingleInstance")
+        if kernel32.GetLastError() != 183:  # ERROR_ALREADY_EXISTS
+            return True
+        user32 = ctypes.windll.user32
+        hwnd = user32.FindWindowW(None, "Cat Music")
+        if hwnd:
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+            user32.SetForegroundWindow(hwnd)
+        return False
+    except Exception:  # noqa: BLE001 - au pire, on laisse demarrer
+        return True
+
+
 def check_environment() -> int:
     """Verifie les dependances et affiche un rapport lisible."""
     print("Cat Music - vérification de l'environnement\n" + "-" * 44)
@@ -81,21 +109,26 @@ def main() -> int:
         print("Installez-les avec :  pip install -r requirements.txt", file=sys.stderr)
         return 1
 
-    from catmusic.utils import CatMusicError
+    from catmusic.utils import CatMusicError, alert_user
+
+    if not _acquire_single_instance():
+        print("[Cat Music] L'application est déjà ouverte.", file=sys.stderr)
+        return 0
 
     try:
         return CatMusicApp(debug=args.debug).run()
     except CatMusicError as exc:
-        print(f"[Cat Music] {exc.message}", file=sys.stderr)
+        alert_user(exc.message)
         return 1
     except KeyboardInterrupt:
         print("\n[Cat Music] Interruption clavier.")
         return 0
     except Exception as exc:  # noqa: BLE001
-        print(f"[Cat Music] Erreur inattendue : {exc}", file=sys.stderr)
         import traceback
 
-        traceback.print_exc()
+        if sys.stderr is not None:
+            traceback.print_exc()
+        alert_user(f"Erreur inattendue : {exc}")
         return 1
 
 

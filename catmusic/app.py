@@ -8,7 +8,7 @@ import webview
 from .api import CatMusicAPI
 from .config import APP_NAME, WEB_DIR, has_ffmpeg
 from .server import LocalServer
-from .utils import CatMusicError, get_logger, setup_logging
+from .utils import CatMusicError, alert_user, get_logger, setup_logging
 
 log = get_logger("app")
 
@@ -101,11 +101,10 @@ class CatMusicApp:
     def _guess_backend_problem(exc: Exception) -> None:
         text = str(exc).lower()
         if sys.platform == "win32" and ("webview2" in text or "edge" in text or "clr" in text):
-            print(
-                "\n[Cat Music] Le moteur WebView2 semble absent.\n"
-                "  Installez 'Microsoft Edge WebView2 Runtime' :\n"
-                "  https://developer.microsoft.com/microsoft-edge/webview2/\n",
-                file=sys.stderr,
+            alert_user(
+                "Le moteur WebView2 semble absent.\n\n"
+                "Installez « Microsoft Edge WebView2 Runtime » :\n"
+                "https://developer.microsoft.com/microsoft-edge/webview2/"
             )
         elif sys.platform.startswith("linux"):
             print(

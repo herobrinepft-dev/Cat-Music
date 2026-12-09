@@ -63,6 +63,15 @@ class CatMusicAPI:
 
     def __init__(self) -> None:
         self._db = Database()
+        if self._db.recovered_from:
+            import threading
+
+            from .utils import alert_user
+
+            message = ("Votre bibliothèque Cat Music était endommagée : elle a été réparée "
+                       "automatiquement et tout ce qui était lisible a été conservé.\n\n"
+                       f"Une copie de l'ancienne version a été gardée :\n{self._db.recovered_from}")
+            threading.Thread(target=alert_user, args=(message,), daemon=True).start()
         settings = self._db.get_settings()
         self._source = MusicSource(quality=settings.get("audio_quality", "best"))
         self._lyrics = LyricsProvider(self._db)

@@ -16,3 +16,6 @@ android/keystore.properties
 *.keystore
 .idea/
 *.iml
+
+# Construction Windows (PyInstaller / Inno Setup)
+build/

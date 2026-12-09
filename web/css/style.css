@@ -510,7 +510,9 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   display: grid; place-items: center;
   box-shadow: var(--shadow-sm);
 }
-.card-art img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow); }
+/* Image posee sur le carre : une miniature plus haute que large (480x360 de
+   YouTube) ne doit jamais agrandir la carte. */
+.card-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow); }
 .card:hover .card-art img { transform: scale(1.06); }
 .card-art .fallback { width: 38%; height: 38%; color: var(--text-3); }
 .card-art.round { border-radius: 50%; }
@@ -1775,3 +1777,8 @@ input[type="range"]:disabled::-webkit-slider-thumb { background: var(--text-3); 
   transform: scale(1.34);
 }
 .card:hover .card-art img[src*="hqdefault"] { transform: scale(1.4); }
+
+/* Toutes les vignettes : l'image recouvre son cadre sans jamais le dimensionner
+   (sinon une miniature 480x360 deborde ou est recadree en haut a gauche). */
+:is(.track-art, .detail-art, .q-art, .pl-thumb) { position: relative; }
+:is(.track-art, .detail-art, .q-art, .pl-thumb) img { position: absolute; inset: 0; }

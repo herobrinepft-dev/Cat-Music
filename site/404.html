@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Page introuvable — Cat Music</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#06060c">
+  <meta name="color-scheme" content="dark">
+  <script>
+    /* Cette page peut etre servie a n'importe quelle adresse (ex. /Cat-Music/a/b/c) :
+       on calcule la racine du site pour que styles, images et liens fonctionnent partout.
+       Ajoutez ici le chemin du site s'il est publie dans un autre sous-dossier. */
+    (function () {
+      var roots = ["/Cat-Music/"], root = "/";
+      if (location.protocol === "file:") root = location.href.replace(/[^/]*([?#].*)?$/, "");
+      else for (var i = 0; i < roots.length; i++)
+        if (location.pathname.toLowerCase().indexOf(roots[i].toLowerCase()) === 0) root = location.pathname.slice(0, roots[i].length);
+      var base = document.createElement("base");
+      base.href = root;
+      document.head.appendChild(base);
+    })();
+  </script>
+  <style>
+    /* secours si la feuille de style ne peut pas etre chargee (placee avant elle : site.css a priorite) */
+    body { margin: 0; background: #06060c; color: #f4f3fb; font-family: system-ui, sans-serif; }
+    .notfound { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; }
+    .notfound .muted a { color: #b9a8ff; }
+  </style>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>
+    // theme memorise uniquement si le visiteur a accepte les « preferences » (voir assets/js/consent.js)
+    try { var c = JSON.parse(localStorage.getItem("catmusic-consent") || "null"), t = localStorage.getItem("catmusic-site-theme");
+      if (t && c && c.version === 1 && c.choices && c.choices.preferences && Date.now() - c.date < 15724800000) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+<main class="notfound">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div>
+    <div class="hero-grid-lines"></div>
+  </div>
+  <div>
+    <svg class="cat-wobble" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3l3.4 2.6a9.6 9.6 0 0 1 9.2 0L20 3l.6 5.2A8.7 8.7 0 0 1 21 11c0 5-4 9-9 9s-9-4-9-9c0-1 .1-1.9.4-2.8zm4.5 8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6m7 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6M12 15.2c-1 0-1.9.4-2.4 1l.9.8c.3-.4.9-.6 1.5-.6s1.2.2 1.5.6l.9-.8c-.5-.6-1.4-1-2.4-1"/></svg>
+    <div class="big gradient-text" aria-hidden="true">404</div>
+    <h1>Ce morceau n'existe pas</h1>
+    <p>La page que vous cherchez a changé de playlist ou n'a jamais existé. Revenez à l'accueil pour reprendre l'écoute.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="./">Retour à l'accueil</a>
+      <a class="btn btn-ghost" href="actualites.html">Voir les actualités</a>
+    </div>
+    <p class="muted" style="margin-top:28px;font-size:.9rem">
+      <a href="./#telecharger">Télécharger</a> · <a href="./#faq">FAQ</a> · <a href="mentions-legales.html">Mentions légales</a>
+    </p>
+  </div>
+</main>
+</body>
+</html>

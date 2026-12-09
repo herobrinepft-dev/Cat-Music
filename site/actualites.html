@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Actualités — Cat Music</title>
+  <meta name="description" content="Nouvelles versions, fonctionnalités, guides et coulisses de Cat Music, le lecteur de musique gratuit pour Windows et Android.">
+  <meta name="theme-color" content="#06060c">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://herobrinepft-dev.github.io/Cat-Music/actualites.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cat Music">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Actualités de Cat Music">
+  <meta property="og:description" content="Nouvelles versions, fonctionnalités et guides de Cat Music.">
+  <meta property="og:url" content="https://herobrinepft-dev.github.io/Cat-Music/actualites.html">
+  <meta property="og:image" content="https://herobrinepft-dev.github.io/Cat-Music/assets/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>
+    document.documentElement.classList.remove("no-js");
+    // theme memorise uniquement si le visiteur a accepte les « preferences » (voir assets/js/consent.js)
+    try { var c = JSON.parse(localStorage.getItem("catmusic-consent") || "null"), t = localStorage.getItem("catmusic-site-theme");
+      if (t && c && c.version === 1 && c.choices && c.choices.preferences && Date.now() - c.date < 15724800000) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-android" viewBox="0 0 24 24"><path d="M6 18.2V9.4h12v8.8a1 1 0 0 1-1 1h-1v2.6a1.2 1.2 0 0 1-2.4 0v-2.6h-3.2v2.6a1.2 1.2 0 0 1-2.4 0v-2.6H7a1 1 0 0 1-1-1M3.6 9.4a1.2 1.2 0 0 1 1.2 1.2v5a1.2 1.2 0 0 1-2.4 0v-5a1.2 1.2 0 0 1 1.2-1.2m16.8 0a1.2 1.2 0 0 1 1.2 1.2v5a1.2 1.2 0 0 1-2.4 0v-5a1.2 1.2 0 0 1 1.2-1.2M6 8.4a6 6 0 0 1 3.2-4.9L8.1 1.8l.8-.5 1.2 1.8a6.4 6.4 0 0 1 3.8 0l1.2-1.8.8.5-1.1 1.7A6 6 0 0 1 18 8.4zm3.6-3a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6m4.8 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m13.2 5.3 6.7 6.7-6.7 6.7-1.4-1.4 4.3-4.3H4v-2h12.1l-4.3-4.3z"/></symbol>
+<symbol id="i-cat" viewBox="0 0 24 24"><path d="M4 3l3.4 2.6a9.6 9.6 0 0 1 9.2 0L20 3l.6 5.2A8.7 8.7 0 0 1 21 11c0 5-4 9-9 9s-9-4-9-9c0-1 .1-1.9.4-2.8zm4.5 8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6m7 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6M12 15.2c-1 0-1.9.4-2.4 1l.9.8c.3-.4.9-.6 1.5-.6s1.2.2 1.5.6l.9-.8c-.5-.6-1.4-1-2.4-1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M9.5 17.6 4 12.1l1.4-1.4 4.1 4.1 9.1-9.1L20 7.1z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8.6 16.6 4 12l4.6-4.6L10 8.8 6.8 12l3.2 3.2zm6.8 0L20 12l-4.6-4.6L14 8.8l3.2 3.2-3.2 3.2z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16 6.3 10.3l1.4-1.4L11 12.2zM5 18h14v2H5z"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M2 11h4V7l5 5-5 5v-4H2zm20 1-5-5v4h-4v2h4v4zM11 2h2v20h-2z"/></symbol>
+<symbol id="i-fx" viewBox="0 0 24 24"><path d="M3 10h2v4H3zm4-4h2v12H7zm4-3h2v18h-2zm4 5h2v8h-2zm4 3h2v2h-2z"/></symbol>
+<symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3M5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-3.1A7 7 0 0 1 5 11"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><path d="M4 4h13v14.5a1.5 1.5 0 0 0 1.5 1.5H6a2 2 0 0 1-2-2zm15 4h2v10.5a1.5 1.5 0 0 1-3 0V8zM7 7v4h7V7zm0 6v1.6h7V13zm0 3.4V18h7v-1.6z"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2a1.6 1.6 0 0 1-.4-1.1c0-.9.8-1.7 1.7-1.7h2a4.5 4.5 0 0 0 4.5-4.5C21 6.5 17 3 12 3m-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.87l12-7.5a1 1 0 0 0 0-1.74l-12-7.5A1 1 0 0 0 7 4.5"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M8 2h2v5h4V2h2v5h2v5a6 6 0 0 1-5 5.9V22h-2v-4.1A6 6 0 0 1 6 12V7h2zm0 7v3a4 4 0 0 0 8 0V9z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 1-5.29 14l-2.7 2.7a1 1 0 0 1-1.42-1.42l2.7-2.7A8 8 0 0 1 10 2m0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 4h2v7H4zm0 9h2v7H4zM3 11h4v2H3zm8-7h2v3h-2zm0 5h2v11h-2zM10 7h4v2h-4zm8-3h2v11h-2zm0 13h2v3h-2zm-1-5h4v2h-4z"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2l1.8 5.4L19 9.2l-5.2 1.8L12 16.4l-1.8-5.4L5 9.2l5.2-1.8zM19 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><path d="M3 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2m16 4.2 4-2.4v10.4l-4-2.4z"/></symbol>
+<symbol id="i-windows" viewBox="0 0 24 24"><path d="M3 5.6 10.4 4.6v7H3zm8.4-1.1L21 3.2v8.4h-9.6zM3 12.6h7.4v7L3 18.6zm8.4 0H21v8.2l-9.6-1.3z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5.1 3.4 9.8 8 11 4.6-1.2 8-5.9 8-11V5zm-1.2 14.2-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4z"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/></symbol>
+</svg>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="Navigation principale">
+    <a class="brand" href="./" aria-label="Cat Music, accueil">
+      <span class="brand-logo"><svg class="icon"><use href="#i-cat"/></svg></span>
+      Cat Music
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="./#fonctionnalites">Fonctionnalités</a></li>
+      <li><a href="./#apercu">Aperçu</a></li>
+      <li><a href="./#telecharger">Versions</a></li>
+      <li><a href="actualites.html" class="active" aria-current="page">Actualités</a></li>
+      <li><a href="./#faq">FAQ</a></li>
+      <li class="nav-cta"><a class="btn btn-primary btn-sm" href="./#telecharger">
+        <svg class="icon"><use href="#i-download"/></svg>Télécharger</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="contenu">
+  <section class="page-hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="orb orb-1"></div><div class="orb orb-2"></div>
+      <div class="hero-grid-lines"></div>
+    </div>
+    <div class="container">
+      <span class="eyebrow reveal"><svg class="icon"><use href="#i-news"/></svg>Journal du projet</span>
+      <h1 class="reveal" style="--i:1">Les <span class="gradient-text">actualités</span> de Cat Music</h1>
+      <p class="reveal" style="--i:2">Nouvelles versions, fonctionnalités, guides pratiques : suivez tout ce qui change dans Cat Music.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px">
+    <div class="container">
+      <div class="news-toolbar reveal">
+        <div class="filters" role="group" aria-label="Filtrer par catégorie" data-news-filters></div>
+        <label class="news-search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="sprite">Rechercher dans les actualités</span>
+          <input type="search" placeholder="Rechercher un article…" autocomplete="off" data-news-search>
+        </label>
+      </div>
+      <p class="muted" style="max-width:860px;margin:0 auto 16px" aria-live="polite" data-news-count></p>
+      <div class="articles" data-news-articles>
+        <noscript><p class="empty-state">Les actualités nécessitent JavaScript.</p></noscript>
+      </div>
+      <p class="empty-state" data-news-empty hidden>Aucun article ne correspond à votre recherche.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="./"><span class="brand-logo"><svg class="icon"><use href="#i-cat"/></svg></span>Cat Music</a>
+        <p>Le lecteur de musique gratuit, élégant et sans publicité, pour Windows et Android.</p>
+      </div>
+      <div>
+        <h4>Produit</h4>
+        <ul>
+          <li><a href="./#fonctionnalites">Fonctionnalités</a></li>
+          <li><a href="./#apercu">Aperçu</a></li>
+          <li><a href="./#telecharger">Télécharger</a></li>
+          <li><a href="./#notes-de-version">Notes de version</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Ressources</h4>
+        <ul>
+          <li><a href="actualites.html">Actualités</a></li>
+          <li><a href="./#faq">FAQ</a></li>
+          <li><a data-asset="repo" href="https://github.com/herobrinepft-dev/Cat-Music">Code source</a></li>
+          <li><a data-asset="issues" href="https://github.com/herobrinepft-dev/Cat-Music/issues">Signaler un problème</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Plateformes</h4>
+        <ul>
+          <li><a href="./#telecharger">Windows</a></li>
+          <li><a href="./#telecharger">Android</a></li>
+          <li><a data-asset="releases" href="https://github.com/herobrinepft-dev/Cat-Music/releases">Toutes les versions</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Légal</h4>
+        <ul>
+          <li><a href="mentions-legales.html">Mentions légales</a></li>
+          <li><a href="cgu.html">Conditions d'utilisation</a></li>
+          <li><a href="confidentialite.html">Politique de confidentialité</a></li>
+          <li><a href="protection-des-donnees.html">Protection des données</a></li>
+          <li><a href="cookies.html">Cookies et consentement</a></li>
+          <li><button type="button" class="link-btn" data-consent-open>Gérer les cookies</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span data-year>2026</span> Cat Music. Projet indépendant, non affilié à Spotify, YouTube ou LRCLIB. Les marques citées appartiennent à leurs propriétaires.</p>
+      <p>Fait avec <span class="gradient-text">♥</span> et beaucoup de musique.</p>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" type="button" aria-label="Revenir en haut"><svg class="icon"><use href="#i-arrow"/></svg></button>
+
+<script src="assets/js/consent.js"></script>
+<script src="assets/js/news.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

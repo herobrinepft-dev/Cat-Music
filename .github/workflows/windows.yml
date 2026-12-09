@@ -1,0 +1,105 @@
+# Construction de l'installateur Windows de Cat Music.
+#
+# - A chaque push / pull request touchant l'application : l'exe autonome CatMusic.exe
+#   (--onefile) et l'installateur CatMusic-Setup.exe en artefact.
+# - Sur un tag « v* » (ex. v1.2.0) : ajout des deux a la Release GitHub.
+name: Windows
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+    paths:
+      - "catmusic/**"
+      - "web/**"
+      - "main.py"
+      - "requirements.txt"
+      - "packaging/windows/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "catmusic/**"
+      - "web/**"
+      - "main.py"
+      - "requirements.txt"
+      - "packaging/windows/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Construire l'installateur
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v5
+
+      - name: Installer Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Version d'après le tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          (Get-Content catmusic/__init__.py) -replace '__version__ = ".*"', "__version__ = `"$version`"" |
+            Set-Content catmusic/__init__.py -Encoding utf8
+          (Get-Content catmusic/config.py) -replace 'APP_VERSION = ".*"', "APP_VERSION = `"$version`"" |
+            Set-Content catmusic/config.py -Encoding utf8
+
+      - name: Installer Inno Setup (si absent)
+        shell: pwsh
+        run: |
+          $found = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+                     "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe", "$env:ProgramFiles\Inno Setup 7\ISCC.exe") |
+                   Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $found) { choco install innosetup --no-progress -y }
+
+      - name: Construire
+        run: python packaging/windows/build.py
+
+      - name: Envoyer l'installateur (artefact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatMusic-Windows
+          path: |
+            build/windows/CatMusic-Setup.exe
+            build/windows/dist/CatMusic.exe
+          if-no-files-found: error
+
+  release:
+    name: Publier dans la Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Télécharger l'installateur
+        uses: actions/download-artifact@v4
+        with:
+          name: CatMusic-Windows
+          path: dist
+
+      - name: Ajouter à la Release GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/**/*.exe
+          generate_release_notes: true
