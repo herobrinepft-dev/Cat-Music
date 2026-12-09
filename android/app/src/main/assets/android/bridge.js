@@ -10,7 +10,26 @@
   var native = global.CatAndroid;
   if (!native) return;   // ouvert dans un navigateur ordinaire : rien a faire
 
-  document.documentElement.classList.add('is-android');
+  var root = document.documentElement;
+  root.classList.add('is-android');
+
+  /* ------------------------------- barres systeme (bord a bord) */
+  // Kotlin transmet la hauteur de la barre d'etat, de la barre de gestes et
+  // l'etat du clavier ; la feuille android.css s'en sert via --sat / --sab.
+  function applyInsets(insets) {
+    if (!insets) return;
+    ['top', 'bottom', 'left', 'right'].forEach(function (side) {
+      var value = Math.max(0, Math.round(Number(insets[side]) || 0));
+      root.style.setProperty('--sa' + side.charAt(0), value + 'px');
+    });
+    root.classList.toggle('kb-open', !!insets.keyboard);
+  }
+  global.__catInsets = applyInsets;
+  try { applyInsets(JSON.parse(native.insets())); } catch (err) { /* ancienne version native */ }
+
+  function haptic() {
+    try { native.haptic(); } catch (err) { /* facultatif */ }
+  }
 
   /* ------------------------------------------- appels vers Kotlin */
   var pending = {};
@@ -155,7 +174,7 @@
   var TABS = [
     { view: 'home', icon: 'i-home', label: 'Accueil' },
     { view: 'search', icon: 'i-search', label: 'Rechercher' },
-    { view: 'library', icon: 'i-library', label: 'Biblio' },
+    { view: 'library', icon: 'i-library', label: 'Bibliothèque' },
     { view: 'videos', icon: 'i-video', label: 'Vidéos' },
     { view: null, icon: 'i-queue', label: 'Plus' }
   ];
@@ -186,6 +205,10 @@
       nav.insertBefore(menuBtn, nav.firstChild);
     }
 
+    // Texte d'aide plus court : la barre de recherche est etroite sur telephone
+    var search = $('#globalSearch');
+    if (search) search.placeholder = 'Rechercher';
+
     // Barre d'onglets du bas
     var bar = document.createElement('nav');
     bar.className = 'cm-tabbar';
@@ -193,7 +216,7 @@
       var button = document.createElement('button');
       button.className = 'cm-tab';
       if (tab.view) button.dataset.view = tab.view;
-      button.innerHTML = svg(tab.icon) + '<span>' + tab.label + '</span>';
+      button.innerHTML = '<i>' + svg(tab.icon) + '</i><span>' + tab.label + '</span>';
       button.addEventListener('click', function () {
         if (!tab.view) {
           document.documentElement.classList.toggle('drawer-open');
@@ -219,6 +242,86 @@
         if (global.NowPlaying) global.NowPlaying.show();
       });
     }
+  }
+
+  /* --------------------------------------------------- gestes */
+  // Glisser vers le bas ferme l'ecran de lecture (quand il est en haut de page) ;
+  // glisser vers la gauche ferme le tiroir.
+  function swipe(target, opts) {
+    var startX = 0, startY = 0, dx = 0, dy = 0, active = false, locked = false;
+    target.addEventListener('touchstart', function (event) {
+      if (event.touches.length !== 1 || !opts.enabled()) return;
+      if (opts.ignore && event.target.closest(opts.ignore)) return;
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+      dx = dy = 0;
+      active = true;
+      locked = false;
+    }, { passive: true });
+    target.addEventListener('touchmove', function (event) {
+      if (!active) return;
+      dx = event.touches[0].clientX - startX;
+      dy = event.touches[0].clientY - startY;
+      if (!locked) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        locked = true;
+        if (!opts.accept(dx, dy)) { active = false; opts.move(0); return; }
+      }
+      opts.move(opts.axis === 'y' ? Math.max(0, dy) : Math.min(0, dx));
+    }, { passive: true });
+    target.addEventListener('touchend', function () {
+      if (!active) return;
+      active = false;
+      var distance = opts.axis === 'y' ? dy : -dx;
+      if (locked && distance > opts.threshold) opts.done();
+      else opts.move(0);
+    });
+    target.addEventListener('touchcancel', function () { active = false; opts.move(0); });
+  }
+
+  function bindGestures() {
+    var np = $('#nowPlaying');
+    var grid = np && np.querySelector('.np-grid');
+    if (np && grid) {
+      swipe(np, {
+        axis: 'y', threshold: 110,
+        ignore: '.np-seek, .np-vol',
+        enabled: function () { return global.NowPlaying && global.NowPlaying.open && grid.scrollTop <= 0; },
+        accept: function (dx, dy) { return dy > 0 && Math.abs(dy) > Math.abs(dx); },
+        move: function (offset) {
+          np.style.transition = offset ? 'none' : '';
+          np.style.transform = offset ? 'translateY(' + offset + 'px)' : '';
+          np.style.opacity = offset ? String(Math.max(.4, 1 - offset / 600)) : '';
+        },
+        done: function () {
+          np.style.transition = '';
+          np.style.transform = '';
+          np.style.opacity = '';
+          global.NowPlaying.hide();
+        }
+      });
+    }
+
+    var sidebar = $('.sidebar');
+    if (sidebar) {
+      swipe(sidebar, {
+        axis: 'x', threshold: 70,
+        enabled: function () { return root.classList.contains('drawer-open'); },
+        accept: function (dx, dy) { return dx < 0 && Math.abs(dx) > Math.abs(dy); },
+        move: function (offset) {
+          sidebar.style.transition = offset ? 'none' : '';
+          sidebar.style.transform = offset ? 'translateX(' + offset + 'px)' : '';
+        },
+        done: function () {
+          sidebar.style.transition = '';
+          sidebar.style.transform = '';
+          closeDrawer();
+        }
+      });
+    }
+
+    // Appui long (menu contextuel) : petite vibration de confirmation
+    document.addEventListener('contextmenu', haptic, true);
   }
 
   function syncTabs(view) {
@@ -259,6 +362,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     buildMobileUi();
+    bindGestures();
     var tries = 0;
     var timer = setInterval(function () {
       tries++;

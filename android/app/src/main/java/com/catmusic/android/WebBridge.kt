@@ -12,7 +12,12 @@ import org.json.JSONObject
  * `window.__catResolve(callId, reponse)`, ce qui imite les promesses de pywebview
  * sans bloquer le fil de l'interface.
  */
-class WebBridge(private val context: Context, private val api: Api) {
+class WebBridge(
+    private val context: Context,
+    private val api: Api,
+    private val insets: () -> String = { "{}" },
+    private val vibrate: () -> Unit = {}
+) {
 
     @JavascriptInterface
     fun invoke(callId: String, method: String, argsJson: String?) {
@@ -44,4 +49,12 @@ class WebBridge(private val context: Context, private val api: Api) {
 
     @JavascriptInterface
     fun platform(): String = "android"
+
+    /** Tailles des barres systeme (pixels CSS) : {top, bottom, left, right, keyboard}. */
+    @JavascriptInterface
+    fun insets(): String = insets.invoke()
+
+    /** Petite vibration de confirmation (appui long, actions importantes). */
+    @JavascriptInterface
+    fun haptic() = vibrate.invoke()
 }

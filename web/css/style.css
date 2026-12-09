@@ -870,7 +870,9 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
   display: grid; place-items: center;
   box-shadow: var(--shadow-sm);
 }
-.pb-cover img { width: 100%; height: 100%; object-fit: cover; }
+.pb-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* L'icone de repli ne s'affiche que si aucune pochette n'est visible */
+.pb-cover img:not([hidden]) ~ .pb-cover-fallback, .pb-cover:has(img:not([hidden])) .pb-cover-fallback { display: none; }
 .pb-cover-fallback { width: 26px; height: 26px; color: var(--text-3); }
 .pb-cover.spin img { animation: slowSpin 22s linear infinite; }
 .pb-info { min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
@@ -1762,3 +1764,14 @@ input[type="range"]:disabled::-webkit-slider-thumb { background: var(--text-3); 
 }
 .sp-missing-row:hover { background: var(--surface); }
 .sp-missing-row .pl-meta { flex: 1; }
+
+
+/* ------------------------------------------------------------------
+   Miniatures YouTube « hqdefault » : image 4:3 avec bandes noires
+   incrustees au-dessus et au-dessous d'une video 16:9. Dans un cadre
+   carre, on agrandit d'un tiers pour ne garder que l'image utile.
+   ------------------------------------------------------------------ */
+:is(.card-art, .track-art, .pb-cover, .detail-art, .np-art, .q-art, .pl-thumb, .pick-item .pl-thumb) img[src*="hqdefault"] {
+  transform: scale(1.34);
+}
+.card:hover .card-art img[src*="hqdefault"] { transform: scale(1.4); }

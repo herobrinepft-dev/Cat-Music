@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -20,11 +21,12 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import java.util.concurrent.CompletableFuture
@@ -41,6 +43,10 @@ class MainActivity : AppCompatActivity(), Host {
     private val api get() = CatMusicApp.instance.api
 
     private var customView: View? = null
+
+    /** Marges des barres systeme, en pixels CSS ; lues par bridge.js au chargement. */
+    @Volatile var safeArea = jsonOf("top" to 0, "bottom" to 0, "left" to 0, "right" to 0, "keyboard" to false)
+        private set
     private var customCallback: WebChromeClient.CustomViewCallback? = null
 
     // Selecteurs de fichiers : l'API attend leur resultat depuis un fil d'arriere-plan
@@ -58,9 +64,11 @@ class MainActivity : AppCompatActivity(), Host {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
+        // Bord a bord : barres systeme transparentes, icones claires (theme sombre)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
 
         root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#0b0b14")) }
         webView = WebView(this).apply {
@@ -73,12 +81,23 @@ class MainActivity : AppCompatActivity(), Host {
         setContentView(root)
 
         // Les barres systeme deviennent une marge interieure : rien n'est masque
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+        // L'interface s'affiche sous les barres systeme (bord a bord) : leurs tailles
+        // sont transmises a la page en variables CSS (--sat, --sab...) pour qu'elle
+        // place ses propres barres juste a cote. Seul le clavier redimensionne la vue.
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            if (customView == null) {
-                view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
-            }
+            val keyboard = ime.bottom > bars.bottom
+            view.setPadding(0, 0, 0, if (keyboard && customView == null) ime.bottom else 0)
+            val density = resources.displayMetrics.density
+            safeArea = jsonOf(
+                "top" to bars.top / density,
+                "bottom" to (if (keyboard) 0f else bars.bottom / density),
+                "left" to bars.left / density,
+                "right" to bars.right / density,
+                "keyboard" to keyboard
+            )
+            webView.evaluateJavascript("window.__catInsets && window.__catInsets($safeArea)", null)
             WindowInsetsCompat.CONSUMED
         }
 
@@ -93,7 +112,11 @@ class MainActivity : AppCompatActivity(), Host {
             userAgentString = "$userAgentString CatMusicAndroid/${BuildConfig.VERSION_NAME}"
         }
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        webView.addJavascriptInterface(WebBridge(applicationContext, api), "CatAndroid")
+        webView.addJavascriptInterface(WebBridge(
+            applicationContext, api,
+            insets = { safeArea.toString() },
+            vibrate = { runOnUiThread { webView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) } }
+        ), "CatAndroid")
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
@@ -177,7 +200,7 @@ class MainActivity : AppCompatActivity(), Host {
         customCallback?.onCustomViewHidden()
         customCallback = null
         setFullscreen(false)
-        ViewCompat.requestApplyInsets(webView)
+        ViewCompat.requestApplyInsets(root)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
